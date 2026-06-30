@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catchment Persona Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --navy:#1B2430; --navy-2:#10182B; --paper:#FBF9F4; --paper-2:#F1ECE0;
+  --ink:#1B2430; --slate:#5C6470; --slate-2:#9098A8; --brass:#C9A227; --brass-dark:#A9824C;
+  --line:#E6E0D2; --good:#1D9E75; --warn:#C9714A; --bad:#B5564B;
+  --teal:#2D7D77; --pink:#B4567E; --purple:#7F77DD; --blue:#378ADD;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans', sans-serif; font-size:14px; line-height:1.5;}
+.app{max-width:1100px; margin:0 auto; padding:28px 20px 80px;}
+h1{font-family:'Lora', serif; font-size:26px; font-weight:600; margin:0 0 4px; color:var(--navy);}
+.subtitle{color:var(--slate); font-size:13px; margin:0 0 28px;}
+.card{background:#fff; border:0.5px solid var(--line); border-radius:12px; padding:22px 24px; margin-bottom:18px;}
+.card h2{font-family:'Lora', serif; font-size:17px; font-weight:600; margin:0 0 4px; color:var(--navy);}
+.card .stage-badge{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; background:var(--paper-2); color:var(--slate); padding:2px 8px; border-radius:5px; margin-left:8px; vertical-align:2px;}
+.card .hint{font-size:12.5px; color:var(--slate); margin:0 0 18px; line-height:1.5;}
+.row{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:14px;}
+.row.row3{grid-template-columns:repeat(3,1fr);}
+.row.row4{grid-template-columns:repeat(4,1fr);}
+.field label{display:block; font-size:11.5px; color:var(--slate); margin-bottom:5px; font-weight:500;}
+.field input, .field select{width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px; font-size:13.5px; font-family:'IBM Plex Sans', sans-serif; background:var(--paper);}
+.field input:focus, .field select:focus{outline:none; border-color:var(--brass);}
+.field .micro{font-size:11px; color:var(--slate-2); margin-top:4px;}
+button{font-family:'IBM Plex Sans', sans-serif; font-weight:500; font-size:13px; padding:10px 18px; border-radius:8px; border:none; cursor:pointer; transition:opacity .15s;}
+button:hover{opacity:0.88;} button:disabled{opacity:0.45; cursor:not-allowed;}
+.btn-primary{background:var(--brass); color:#1B1606;}
+.btn-secondary{background:var(--navy); color:#fff;}
+.btn-ghost{background:transparent; color:var(--navy); border:1px solid var(--line);}
+.btn-danger{background:#F4DCD8; color:#8C2F22;}
+.btn-row{display:flex; gap:10px; align-items:center; margin-top:6px; flex-wrap:wrap;}
+.status-badge{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:4px 10px; border-radius:6px; font-weight:500;}
+.status-ok{background:#DCEADD; color:#1D6B4E;} .status-fail{background:#F4DCD8; color:#8C2F22;} .status-pending{background:var(--paper-2); color:var(--slate);}
+.detect-row{display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;}
+.detect-row select{flex:0 0 auto; width:auto; padding:6px 8px; font-size:12.5px;}
+.summary-strip{display:flex; align-items:center; justify-content:space-between; background:var(--navy); color:#fff; padding:14px 20px; border-radius:10px; margin-bottom:18px; font-size:13px;}
+.summary-strip span.label{color:var(--brass); font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; margin-right:10px;}
+.hidden{display:none !important;}
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+th, td{padding:7px 8px; border-bottom:1px solid var(--line); text-align:left;}
+th{font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--slate); font-weight:500;}
+td input{width:100%; border:1px solid transparent; background:transparent; padding:4px 6px; border-radius:5px; font-size:12.5px;}
+td input:hover, td input:focus{border-color:var(--line); background:var(--paper); outline:none;}
+.source-tag{font-size:10.5px; padding:2px 8px; border-radius:5px; font-weight:500;}
+.src-user{background:#E6F1FB; color:#0C447C;} .src-ai{background:#FAEEDA; color:#854F0B;} .src-places{background:#EAF3DE; color:#3B6D11;} .src-reasoned{background:var(--paper-2); color:var(--slate);}
+#map{width:100%; height:320px; border-radius:10px; border:0.5px solid var(--line); margin-bottom:18px; background:var(--paper-2);}
+.metric-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px;}
+.metric{background:var(--paper-2); border-radius:8px; padding:14px;}
+.metric .mlabel{font-size:11.5px; color:var(--slate); margin-bottom:4px;}
+.metric .mvalue{font-size:21px; font-weight:600; font-family:'Lora', serif; color:var(--navy);}
+.chart-wrap{position:relative; width:100%; height:260px; margin-bottom:24px;}
+.legend-row{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:6px; font-size:11.5px; color:var(--slate);}
+.legend-row span{display:flex; align-items:center; gap:5px;}
+.swatch{width:9px; height:9px; border-radius:2px; display:inline-block;}
+.disclaimer{background:#FAEEDA; border:1px solid #EFC97A; border-radius:8px; padding:10px 14px; font-size:12px; color:#6B4E0E; margin-bottom:16px; line-height:1.5;}
+.disclaimer.bad{background:#F4DCD8; border-color:#E3A89E; color:#7A2C20;}
+.table-scroll{max-height:340px; overflow:auto; border:0.5px solid var(--line); border-radius:8px;}
+.persona-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-bottom:6px;}
+.pcard2{background:var(--paper-2); border-radius:10px; padding:18px 18px 16px; position:relative; border-top:3px solid var(--brass);}
+.pcard2 .rank{position:absolute; top:-10px; right:14px; background:var(--navy); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:11px; padding:3px 9px; border-radius:5px;}
+.pcard2 h3{font-family:'Lora',serif; font-size:15px; font-weight:600; margin:0 0 2px; color:var(--navy); line-height:1.3;}
+.pcard2 .role{font-size:11px; color:var(--slate); margin-bottom:12px;}
+.pcard2 .stat-line{display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:var(--ink);}
+.pcard2 .stat-line span{color:var(--slate);}
+.pcard2 .narrative{font-size:12px; color:var(--ink); margin-top:10px; line-height:1.5; font-style:italic;}
+.pcard2 .blocker{font-size:11.5px; color:var(--warn); margin-top:8px; font-weight:500;}
+.pdcard{background:var(--paper-2); border-radius:10px; padding:12px 14px; margin-bottom:8px; border-left:3px solid var(--teal); font-size:12px;}
+.pdcard.grp-investor{border-left-color:var(--slate);} .pdcard.grp-office{border-left-color:var(--navy);} .pdcard.grp-hospitality{border-left-color:var(--warn);} .pdcard.grp-retail{border-left-color:var(--pink);}
+.pdcard .pdname{font-family:'Lora',serif; font-weight:600; font-size:13.5px; color:var(--navy);}
+.pdcard .pdmeta{font-size:11px; color:var(--slate); margin:2px 0 6px;}
+.live-wrap{background:var(--navy-2); border-radius:10px; padding:16px 18px; margin-bottom:8px;}
+.live-progress-track{height:8px; background:#2A3550; border-radius:5px; overflow:hidden; margin-bottom:12px;}
+.live-progress-fill{height:100%; background:var(--brass); width:0%; transition:width .15s linear;}
+.live-counters{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+.live-counters .lc{text-align:center;} .live-counters .lc .lcval{font-family:'IBM Plex Mono',monospace; font-size:18px; color:#F4F0E6; font-weight:500;}
+.live-counters .lc .lclabel{font-size:10px; color:#8A93A6; text-transform:uppercase; letter-spacing:.05em;}
+.ticker{height:150px; overflow:hidden; position:relative; font-family:'IBM Plex Mono',monospace; font-size:11.5px;}
+.ticker-row{display:flex; justify-content:space-between; padding:4px 8px; border-radius:5px; margin-bottom:3px; opacity:0; animation:fadeIn .25s ease forwards;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);}}
+.ticker-row .t-cat{color:#AEB6C4;}
+.ticker-row .t-badge{padding:1px 7px; border-radius:4px; font-size:10px; font-weight:500;}
+.t-yes{background:#1D6B4E; color:#DCEADD;} .t-maybe{background:#6B4E0E; color:#FAEEDA;} .t-no{background:#7A2C20; color:#F4DCD8;}
+.loader{display:inline-block; width:13px; height:13px; border:2px solid var(--line); border-top-color:var(--brass); border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:-2px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.assumption-list{font-size:12px; color:var(--slate); margin:0; padding-left:18px; line-height:1.7;}
+.empty-state{font-size:12.5px; color:var(--slate-2); padding:14px; text-align:center; border:1px dashed var(--line); border-radius:8px;}
+.devtype-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px;}
+.devtype-opt{border:1.5px solid var(--line); border-radius:10px; padding:14px 10px; text-align:center; cursor:pointer; font-size:12.5px; font-weight:500; color:var(--slate);}
+.devtype-opt.active{border-color:var(--brass); background:#FCF6E6; color:var(--navy);}
+.mix-row{display:flex; gap:16px; margin-bottom:14px; flex-wrap:wrap;}
+.mix-row label{display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;}
+.subgroup-section{margin-top:18px; padding-top:14px; border-top:1px dashed var(--line);}
+.rank-table-wrap{margin-bottom:16px;}
+.group-section{margin-bottom:28px;}
+.group-section h3{font-family:'Lora',serif; font-size:15px; color:var(--navy); margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line);}
+.nested-note{font-size:11.5px; color:var(--slate-2); margin:-4px 0 10px; font-style:italic;}
+.summary-strip .btn-ghost{color:#fff; border-color:rgba(255,255,255,0.35);}
+.step-indicator{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:18px; align-items:center;}
+.step-pill{font-family:'IBM Plex Mono',monospace; font-size:10.5px; padding:5px 11px; border-radius:14px; background:var(--paper-2); color:var(--slate-2); transition:opacity .15s;}
+.step-pill.clickable{cursor:pointer;} .step-pill.clickable:hover{opacity:0.8;}
+.step-pill.step-current{background:var(--navy); color:#fff;}
+.step-pill.step-done{background:#DCEADD; color:#1D6B4E;}
+.step-arrow{color:var(--slate-2); font-size:11px;}
+.pager{display:flex; align-items:center; gap:12px; margin-top:10px; font-size:12px; color:var(--slate);}
+.pager button{padding:6px 12px; font-size:12px;}
+.top-bar{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;}
+.pcard2 .desire-list{font-size:11.5px; color:var(--ink); margin:8px 0 0; padding-left:16px; line-height:1.5;}
+.pcard2 .desire-list li{margin-bottom:3px;}
+.cut-card{background:var(--paper-2); border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:12px; border-left:3px solid var(--bad);}
+.cut-card .cut-tag{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--bad); font-weight:500;}
+.swarm-wrap{background:#0C1224; border-radius:10px; padding:10px; margin-bottom:14px; position:relative;}
+#swarm-map{width:100%; height:380px; border-radius:6px; display:none;}
+#swarm-overlay-canvas{position:absolute; top:10px; left:10px; width:calc(100% - 20px); height:380px; border-radius:6px; display:none; pointer-events:auto;}
+#swarm-canvas{width:100%; height:auto; display:block; border-radius:6px;}
+.swarm-tooltip{position:absolute; pointer-events:none; background:#10182B; color:#F4F0E6; font-size:11px; padding:5px 9px; border-radius:6px; border:1px solid #2A3550; z-index:5; white-space:nowrap;}
+.swarm-legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; font-size:10.5px; color:#AEB6C4;}
+.swarm-legend span{display:flex; align-items:center; gap:5px;}
+.swarm-dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top-bar">
+    <div>
+      <h1>Catchment persona simulator</h1>
+      <p class="subtitle">Discover who actually exists in a catchment, screen them against a project, and confirm the winners with a bigger sample.</p>
+    </div>
+    <button class="btn-ghost" id="reset-btn">Reset everything</button>
+  </div>
+  <div class="step-indicator" id="step-indicator"></div>
+
+  <div id="setup-summary" class="summary-strip hidden">
+    <div><span class="label">Configured</span><span id="summary-text">—</span></div>
+    <button class="btn-ghost" id="edit-setup-btn">Edit setup</button>
+  </div>
+
+  <!-- ============ STEP 0: DEVELOPMENT TYPE ============ -->
+  <div id="devtype-section" class="card">
+    <h2>0. Development type</h2>
+    <p class="hint">This determines which parameters, catchment pools, and persona groups appear later.</p>
+    <div class="devtype-grid">
+      <div class="devtype-opt" data-type="residential">Residential</div>
+      <div class="devtype-opt" data-type="office">Office / Commercial</div>
+      <div class="devtype-opt" data-type="hospitality">Hospitality</div>
+      <div class="devtype-opt" data-type="retail">Retail</div>
+      <div class="devtype-opt active" data-type="mixed">Mixed-Use</div>
+    </div>
+    <div id="mixed-options">
+      <div class="mix-row">
+        <label><input type="checkbox" class="mix-comp" value="Residential" checked> Residential</label>
+        <label><input type="checkbox" class="mix-comp" value="Office Tenant" checked> Office / Commercial</label>
+        <label><input type="checkbox" class="mix-comp" value="Hospitality" checked> Hospitality</label>
+        <label><input type="checkbox" class="mix-comp" value="Retail Tenant" checked> Retail</label>
+      </div>
+    </div>
+    <div class="subgroup-section" id="residential-subopts">
+      <label><input type="checkbox" id="chk-nri" checked> Include NRI investor track (buyers of the same residential units, evaluated remotely)</label>
+    </div>
+    <div class="subgroup-section" id="office-subopts">
+      <label><input type="checkbox" id="chk-gcc"> Position office specifically for Global Capability Centers (GCC)</label>
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn-primary" id="devtype-continue-btn">Continue to setup &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ============ SETUP ============ -->
+  <div id="setup-section" class="card hidden">
+    <h2>1. Project &amp; catchment</h2>
+    <div class="row">
+      <div class="field"><label>Project name</label><input id="in-name" value="Premium Mixed-Use Development"></div>
+      <div class="field"><label>Project address</label><input id="in-address" value="Gachibowli, Hyderabad, Telangana, India" autocomplete="off"><div class="micro" id="autocomplete-hint">Paste a Maps key below to enable address autocomplete.</div></div>
+    </div>
+    <div class="row row3">
+      <div class="field"><label>Catchment radius (km)</label><input id="in-radius" type="number" value="5" min="1" max="50"></div>
+      <div class="field"><label>Max total agents per stage (performance cap)</label><input id="in-maxagents" type="number" value="15000" min="100" max="50000"></div>
+      <div class="field"></div>
+    </div>
+
+    <h2 style="margin-top:22px;">2. Project &amp; catchment parameters</h2>
+    <p class="hint">Only fields relevant to your selected development type appear below.</p>
+    <div id="params-fields"></div>
+
+    <h2 style="margin-top:22px;">3. API keys &amp; AI model</h2>
+    <div class="row">
+      <div class="field"><label>Google Maps / Places API key</label><input id="in-mapskey" type="password" placeholder="AIza..."></div>
+      <div class="field">
+        <label>AI engine API key</label>
+        <input id="in-aikey" type="password" placeholder="Paste Gemini, OpenAI, or Anthropic key">
+        <div class="detect-row">
+          <span class="micro" id="detect-label">No key entered yet</span>
+          <select id="provider-select"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Model</label><select id="model-select"></select></div>
+      <div class="field" id="model-custom-wrap" style="display:none;"><label>Custom model name</label><input id="model-custom" placeholder="e.g. gemini-2.5-flash-002"></div>
+    </div>
+    <div id="anthropic-warning" class="disclaimer hidden">Anthropic's API generally blocks direct calls from a browser (no CORS). Gemini and OpenAI both support direct browser calls.</div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="confirm-setup-btn">Confirm &amp; test setup</button>
+      <span id="maps-status" class="status-badge status-pending">Maps: not tested</span>
+      <span id="ai-status" class="status-badge status-pending">AI: not tested</span>
+    </div>
+    <div class="btn-row" id="continue-row" style="display:none; margin-top:14px;">
+      <button class="btn-secondary" id="continue-btn">Continue to demographic data &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ============ DEMOGRAPHIC / INCOME DATA ============ -->
+  <div id="demo-section" class="card hidden">
+    <h2>4. Catchment demographic &amp; income data <span class="stage-badge">advance, optional</span></h2>
+    <p class="hint">Where an official statistics agency makes this available (currently US Census, partial UK), it's fetched automatically — no key needed. Elsewhere this falls back to AI-estimated figures, same as the rest of this tool. Entirely skippable.</p>
+    <div id="demo-status" class="micro" style="margin-bottom:10px;">Detecting region…</div>
+    <div id="demo-card"></div>
+    <div class="subgroup-section">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chk-show-advanced-key"> Advanced: I have a Census/statistics API key to raise rate limits (optional)</label>
+      <div id="advanced-key-wrap" class="hidden row" style="margin-top:10px;">
+        <div class="field"><label>Statistics API key (optional)</label><input id="in-statskey" type="password" placeholder="Optional — only raises rate limits"></div>
+        <div class="field" style="align-self:flex-end;"><button class="btn-ghost" id="refetch-demo-btn">Re-fetch with key</button></div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn-secondary" id="demo-continue-btn">Continue to persona discovery &rarr;</button>
+      <button class="btn-ghost" id="demo-skip-btn">Skip this step</button>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 0: PERSONA DISCOVERY ============ -->
+  <div id="stage0-section" class="card hidden">
+    <h2>5. Discover candidate personas <span class="stage-badge">Stage 0 &middot; catchment only</span></h2>
+    <p class="hint">AI describes who actually exists in this catchment &mdash; this project's pricing is not mentioned in the prompt at all. Pricing enters later, in Stage 1.</p>
+    <div class="row row3">
+      <div class="field"><label>Number of candidate personas</label><input id="in-numpersonas" type="number" value="100" min="10" max="300"></div>
+      <div class="field"><label>Minimum personas per active group (floor)</label><input id="in-floor" type="number" value="5" min="1" max="20"></div>
+      <div class="field"></div>
+    </div>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button class="btn-secondary" id="gen-candidates-btn">Discover personas with AI</button>
+      <button class="btn-ghost" id="clear-candidates-btn">Clear</button>
+      <span id="candidates-status"></span>
+    </div>
+    <div id="candidates-container"><div class="empty-state">No candidates yet. Discover them with AI above.</div></div>
+    <div id="candidates-pager"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-secondary" id="continue-stage1-btn" disabled>Continue to product refinement &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ============ PRODUCT ATTRIBUTE REFINEMENT ============ -->
+  <div id="refine-section" class="card hidden">
+    <h2>6. Refine for this specific project <span class="stage-badge">optional, narrative only</span></h2>
+    <p class="hint">Stage 0 stayed catchment-only on purpose. Now that personas exist, tell us what this product actually is — unit sizes, segment tier, operator brand, anchor tenants — and AI will sharpen each group's desire/gap language to reference it. This only rewrites narrative text; it never changes the affordability math or scores, so a brand claim can't manufacture a better simulation result.</p>
+    <div id="refine-fields"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-secondary" id="gen-refine-btn">Refine experiences for this project</button>
+      <button class="btn-ghost" id="skip-refine-btn">Skip &mdash; keep generic catchment language</button>
+      <span id="refine-status"></span>
+    </div>
+    <div id="refine-preview" style="margin-top:14px;"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-primary" id="continue-stage1-btn2">Continue to Stage 1 &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 1 ============ -->
+  <div id="stage1-section" class="card hidden">
+    <h2>7. Stage 1 &mdash; coarse screen <span class="stage-badge">project pricing applied here</span></h2>
+    <p class="hint">Sampling rate adapts to each persona's pool size &mdash; small pools get sampled harder so they get a fair shot. Edit the bands if you want.</p>
+    <div class="table-scroll" style="margin-bottom:14px;">
+      <table id="bands-table"><thead><tr><th>Pool size at least</th><th>Sample rate (%)</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="run-stage1-btn">Run Stage 1 (live)</button>
+      <select id="speed-select" style="padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;">
+        <option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option>
+      </select>
+      <button class="btn-danger hidden" id="stop-sim-btn">Stop</button>
+      <span id="stage1-status"></span>
+    </div>
+    <div id="stage1-results" class="hidden" style="margin-top:18px;">
+      <div class="table-scroll rank-table-wrap"><table id="stage1-rank-table"><thead></thead><tbody></tbody></table></div>
+      <div id="stage1-pager"></div>
+      <div class="btn-row">
+        <div class="field" style="max-width:200px;"><label>Top N per active group to advance</label><input id="in-stage1-topn" type="number" value="2" min="1" max="20"></div>
+        <span id="stage1-topn-preview" class="micro" style="align-self:flex-end;padding-bottom:10px;"></span>
+        <button class="btn-secondary" id="advance-stage2-btn" style="align-self:flex-end;">Advance to Stage 2 &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 2 ============ -->
+  <div id="stage2-section" class="card hidden">
+    <h2>8. Stage 2 &mdash; confirmation <span class="stage-badge">larger sample on survivors</span></h2>
+    <div class="row row3">
+      <div class="field"><label>Agents per persona</label><input id="in-stage2-n" type="number" value="200" min="20" max="2000"></div>
+      <div class="field"></div><div class="field"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="run-stage2-btn">Run Stage 2 (live)</button>
+      <span id="stage2-status"></span>
+    </div>
+    <div id="stage2-results" class="hidden" style="margin-top:18px;">
+      <div class="table-scroll rank-table-wrap"><table id="stage2-rank-table"><thead></thead><tbody></tbody></table></div>
+      <div class="btn-row">
+        <div class="field" style="max-width:200px;"><label>Final cut: keep top K per group</label><input id="in-final-k" type="number" value="2" min="1" max="20"></div>
+        <button class="btn-secondary" id="confirm-final-btn" style="align-self:flex-end;">Confirm final set &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LIVE FEED (shared by Stage 1 & 2) ============ -->
+  <div id="live-section" class="card hidden">
+    <h2><span id="live-title">Live simulation</span></h2>
+    <div class="live-wrap">
+      <div class="swarm-wrap">
+        <div id="swarm-map"></div>
+        <canvas id="swarm-overlay-canvas"></canvas>
+        <canvas id="swarm-canvas" width="640" height="420"></canvas>
+        <div id="swarm-tooltip" class="swarm-tooltip hidden"></div>
+        <div id="swarm-legend" class="swarm-legend"></div>
+      </div>
+      <div class="live-progress-track"><div class="live-progress-fill" id="progress-fill"></div></div>
+      <div class="live-counters">
+        <div class="lc"><div class="lcval" id="lc-total">0</div><div class="lclabel">Processed</div></div>
+        <div class="lc"><div class="lcval" id="lc-qualified">0</div><div class="lclabel">Qualified</div></div>
+        <div class="lc"><div class="lcval" id="lc-engaged">0</div><div class="lclabel">Engaged</div></div>
+        <div class="lc"><div class="lcval" id="lc-likely">0</div><div class="lclabel">Likely</div></div>
+      </div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+  </div>
+
+  <!-- ============ FINAL RESULTS ============ -->
+  <div id="results-section" class="card hidden">
+    <h2>9. Final results</h2>
+    <div id="map"></div>
+    <div class="metric-grid" id="metric-grid"></div>
+    <div class="legend-row" id="funnel-legend"></div>
+    <div class="chart-wrap"><canvas id="scoreChart" role="img" aria-label="Average experience score by final persona"></canvas></div>
+    <div class="chart-wrap"><canvas id="gapChart" role="img" aria-label="Top expectation gaps among final personas"></canvas></div>
+
+    <div class="group-section">
+      <h3>Likely to invest &mdash; what they're hoping to experience</h3>
+      <p class="hint" style="margin-bottom:10px;">Final personas where most simulated agents converted. This is what's working &mdash; the experience promises worth protecting.</p>
+      <div id="likely-desires-cards"></div>
+    </div>
+
+    <div class="group-section">
+      <h3>Not likely to invest &mdash; what's missing</h3>
+      <p class="hint" style="margin-bottom:10px;">Final personas where most simulated agents did not convert, even after surviving two screening stages. The gap shown is specifically what their non-converting agents flagged.</p>
+      <div id="unlikely-gaps-cards"></div>
+    </div>
+
+    <div id="segmented-output"></div>
+
+    <div class="group-section">
+      <h3>Combined &mdash; all components</h3>
+      <div id="combined-cards" class="persona-grid"></div>
+    </div>
+
+    <div class="group-section">
+      <h3>Didn't make the cut</h3>
+      <p class="hint" style="margin-bottom:10px;">Personas eliminated at Stage 1, or pruned after Stage 2 confirmation.</p>
+      <div id="not-made-cut-container"></div>
+      <div id="not-made-cut-pager"></div>
+    </div>
+
+    <h2 style="margin-top:6px;">Assumption ledger</h2>
+    <ul class="assumption-list" id="assumption-list"></ul>
+
+    <h2 style="margin-top:20px;">Agent-level data (final Stage 2 set)</h2>
+    <div class="table-scroll"><table id="data-table"><thead></thead><tbody></tbody></table></div>
+    <div id="data-table-pager"></div>
+
+    <div class="btn-row" style="margin-top:18px;">
+      <button class="btn-primary" id="export-csv-btn">Export CSV</button>
+      <button class="btn-secondary" id="export-json-btn">Export JSON</button>
+      <button class="btn-ghost" id="save-btn">Save to this session</button>
+      <button class="btn-ghost" id="load-btn">Load saved session</button>
+      <span id="save-status" class="micro"></span>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+"use strict";
+
+const ALL_GROUPS = ["Residential","Investor","Office Tenant","Hospitality","Retail Tenant"];
+const GROUP_OF_TYPE = { residential:["Residential"], office:["Office Tenant"], hospitality:["Hospitality"], retail:["Retail Tenant"] };
+
+const S = {
+  geocode:null, placesFound:{}, mapsKey:"", aiKey:"", provider:"gemini", model:"",
+  activeGroups:[], includeNRI:true, gccFlag:false, regionData:null,
+  productAttrs:{}, productContext:{},
+  candidates:[], stage1Agents:[], stage1Ranked:[], stage1Survivors:[],
+  stage2Agents:[], stage2Ranked:[], finalPersonas:[], finalCutLosers:[],
+  cancelRun:false, lastRunSummary:null, gmap:null, autocomplete:null,
+  currentStep:"devtype", maxStepReached:0, candPage:1, stage1Page:1, cutPage:1, dataPage:1,
+};
+function $(id){ return document.getElementById(id); }
+function clip(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+
+const STEP_ORDER = ["devtype","setup","demo","stage0","refine","stage1","stage2","results"];
+const STEP_LABELS = {devtype:"Type", setup:"Setup", demo:"Demographics", stage0:"Discover", refine:"Refine", stage1:"Stage 1", stage2:"Stage 2", results:"Results"};
+const STEP_SECTION = {devtype:"devtype-section", setup:"setup-section", demo:"demo-section", stage0:"stage0-section", refine:"refine-section", stage1:"stage1-section", stage2:"stage2-section", results:"results-section"};
+function showStep(stepKey){
+  Object.values(STEP_SECTION).forEach(id => $(id).classList.add("hidden"));
+  $(STEP_SECTION[stepKey]).classList.remove("hidden");
+  S.currentStep = stepKey;
+  const idx = STEP_ORDER.indexOf(stepKey);
+  if(idx > S.maxStepReached) S.maxStepReached = idx;
+  renderStepIndicator();
+  if(S.maxStepReached >= 1){
+    $("setup-summary").classList.toggle("hidden", stepKey === "devtype" || stepKey === "setup");
+  }
+  $(STEP_SECTION[stepKey]).scrollIntoView({behavior:"smooth"});
+}
+function renderStepIndicator(){
+  const idx = STEP_ORDER.indexOf(S.currentStep);
+  $("step-indicator").innerHTML = STEP_ORDER.map((s,i) => {
+    const state = i<idx ? "step-done" : i===idx ? "step-current" : "";
+    const clickable = i <= S.maxStepReached && i !== idx;
+    return `<span class="step-pill ${state} ${clickable?'clickable':''}" data-step="${s}">${i+1}. ${STEP_LABELS[s]}</span>` + (i<STEP_ORDER.length-1 ? '<span class="step-arrow">&rarr;</span>' : '');
+  }).join("");
+  $("step-indicator").querySelectorAll(".step-pill.clickable").forEach(el => {
+    el.addEventListener("click", () => showStep(el.dataset.step));
+  });
+}
+renderStepIndicator();
+
+$("reset-btn").addEventListener("click", () => {
+  if(confirm("Reset everything and start over? This clears all progress.")) location.reload();
+});
+
+/* ---------------- PAGINATION HELPER ---------------- */
+function renderPager(containerId, page, totalItems, perPage, onChange){
+  const totalPages = Math.max(1, Math.ceil(totalItems/perPage));
+  page = clip(page, 1, totalPages);
+  const el = $(containerId);
+  if(totalItems <= perPage){ el.innerHTML = totalItems > 0 ? `<div class="pager"><span class="pager-info">${totalItems} item${totalItems===1?"":"s"}</span></div>` : ""; return page; }
+  el.innerHTML = `<div class="pager">
+    <button class="btn-ghost pager-prev" ${page<=1?"disabled":""}>&lsaquo; Prev</button>
+    <span class="pager-info">Page ${page} of ${totalPages} (${totalItems} items)</span>
+    <button class="btn-ghost pager-next" ${page>=totalPages?"disabled":""}>Next &rsaquo;</button>
+  </div>`;
+  const prevBtn = el.querySelector(".pager-prev"), nextBtn = el.querySelector(".pager-next");
+  if(prevBtn) prevBtn.addEventListener("click", () => onChange(page-1));
+  if(nextBtn) nextBtn.addEventListener("click", () => onChange(page+1));
+  return page;
+}
+
+/* ================= STEP 0: DEVELOPMENT TYPE ================= */
+document.querySelectorAll(".devtype-opt").forEach(opt => {
+  opt.addEventListener("click", () => {
+    document.querySelectorAll(".devtype-opt").forEach(o => o.classList.remove("active"));
+    opt.classList.add("active");
+    $("mixed-options").classList.toggle("hidden", opt.dataset.type !== "mixed");
+    updateSubopts();
+  });
+});
+function selectedDevType(){ return document.querySelector(".devtype-opt.active").dataset.type; }
+function updateSubopts(){
+  const groups = computeActiveGroupsPreview();
+  $("residential-subopts").classList.toggle("hidden", !groups.includes("Residential"));
+  $("office-subopts").classList.toggle("hidden", !groups.includes("Office Tenant"));
+}
+function computeActiveGroupsPreview(){
+  const type = selectedDevType();
+  if(type === "mixed"){
+    return Array.from(document.querySelectorAll(".mix-comp:checked")).map(c => c.value);
+  }
+  return GROUP_OF_TYPE[type] || [];
+}
+document.querySelectorAll(".mix-comp").forEach(c => c.addEventListener("change", updateSubopts));
+updateSubopts();
+
+$("devtype-continue-btn").addEventListener("click", () => {
+  let groups = computeActiveGroupsPreview();
+  S.includeNRI = groups.includes("Residential") && $("chk-nri").checked;
+  S.gccFlag = groups.includes("Office Tenant") && $("chk-gcc").checked;
+  if(S.includeNRI) groups = groups.concat(["Investor"]);
+  S.activeGroups = groups;
+  if(S.activeGroups.length === 0){ alert("Select at least one development component."); return; }
+  buildParamsFields();
+  showStep("setup");
+});
+
+/* ================= CONDITIONAL PARAMETER FIELDS ================= */
+function buildParamsFields(){
+  const g = S.activeGroups;
+  let html = "";
+  if(g.includes("Residential") || g.includes("Investor")){
+    html += `<div class="row row3">
+      <div class="field"><label>Residential ticket price low (Rs Cr)</label><input id="in-res-lo" type="number" value="3.0" step="0.1"></div>
+      <div class="field"><label>Residential ticket price high (Rs Cr)</label><input id="in-res-hi" type="number" value="7.0" step="0.1"></div>
+      <div class="field"><label>Home loan rate (% p.a.)</label><input id="in-loanrate" type="number" value="8.5" step="0.1"></div>
+    </div>
+    <div class="row row3">
+      <div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="600000"></div>
+      <div class="field"><label>Senior/affluent fraction able to buy (%)</label><input id="in-affluent" type="number" value="10" step="0.5"></div>
+      ${g.includes("Investor") ? '<div class="field"><label>NRI share of residential buyers (%)</label><input id="in-nri" type="number" value="22" step="0.5"></div>' : '<div class="field"></div>'}
+    </div>`;
+  }
+  if(g.includes("Office Tenant")){
+    html += `<div class="row row3">
+      <div class="field"><label>Office rent low (Rs/sqft/month)</label><input id="in-office-lo" type="number" value="90"></div>
+      <div class="field"><label>Office rent high (Rs/sqft/month)</label><input id="in-office-hi" type="number" value="150"></div>
+      <div class="field"><label>Firms in catchment (GCC tenant pool)</label><input id="in-firms" type="number" value="1500"></div>
+    </div>`;
+  }
+  if(g.includes("Hospitality")){
+    html += `<div class="row row3">
+      <div class="field"><label>Hotel ADR low (Rs/night)</label><input id="in-adr-lo" type="number" value="8000"></div>
+      <div class="field"><label>Hotel ADR high (Rs/night)</label><input id="in-adr-hi" type="number" value="14000"></div>
+      ${(g.includes("Residential")||g.includes("Investor")) ? '<div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="2" step="0.5"></div>' : '<div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="600000"></div><div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="2" step="0.5"></div>'}
+    </div>`;
+  }
+  if(g.includes("Retail Tenant")){
+    html += `<div class="row row3"><div class="field"><label>F&amp;B/Retail expansion decision-makers (count/yr)</label><input id="in-retailcount" type="number" value="400"></div><div class="field"></div><div class="field"></div></div>`;
+  }
+  $("params-fields").innerHTML = html;
+}
+
+function collectParams(){
+  const g = S.activeGroups;
+  const P = { address: $("in-address").value, radius: parseFloat($("in-radius").value) };
+  if(g.includes("Residential") || g.includes("Investor")){
+    P.resLo = parseFloat($("in-res-lo").value); P.resHi = parseFloat($("in-res-hi").value);
+    P.loanRate = parseFloat($("in-loanrate").value);
+    P.workforce = parseFloat($("in-workforce").value); P.affluentPct = parseFloat($("in-affluent").value)/100;
+    P.nriPct = g.includes("Investor") ? parseFloat($("in-nri").value)/100 : 0;
+  }
+  if(g.includes("Office Tenant")){
+    P.officeLo = parseFloat($("in-office-lo").value); P.officeHi = parseFloat($("in-office-hi").value);
+    P.firms = parseInt($("in-firms").value);
+  }
+  if(g.includes("Hospitality")){
+    P.adrLo = parseFloat($("in-adr-lo").value); P.adrHi = parseFloat($("in-adr-hi").value);
+    P.travelerPct = parseFloat($("in-travelerpct").value)/100;
+    if(P.workforce === undefined) P.workforce = parseFloat($("in-workforce").value);
+  }
+  if(g.includes("Retail Tenant")){ P.retailCount = parseInt($("in-retailcount").value); }
+  return P;
+}
+function computeGroupPools(P){
+  const pools = {};
+  if(S.activeGroups.includes("Residential")){
+    const residentialPool = P.workforce * P.affluentPct;
+    pools["Residential"] = residentialPool * (1 - (P.nriPct||0));
+    if(S.activeGroups.includes("Investor")) pools["Investor"] = residentialPool * (P.nriPct||0);
+  }
+  if(S.activeGroups.includes("Office Tenant")) pools["Office Tenant"] = P.firms;
+  if(S.activeGroups.includes("Hospitality")) pools["Hospitality"] = P.workforce * P.travelerPct;
+  if(S.activeGroups.includes("Retail Tenant")) pools["Retail Tenant"] = P.retailCount;
+  return pools;
+}
+
+/* ================= MODEL OPTIONS ================= */
+const MODEL_OPTIONS = {
+  gemini: ["gemini-3-pro-preview","gemini-2.5-pro","gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash","Custom..."],
+  openai: ["gpt-5.1","gpt-5.1-mini","gpt-4.1","gpt-4o","gpt-4o-mini","Custom..."],
+  anthropic: ["claude-opus-4-7","claude-sonnet-4-6","claude-haiku-4-5-20251001","Custom..."],
+};
+function refreshModelOptions(){
+  const sel = $("model-select"); const opts = MODEL_OPTIONS[S.provider] || MODEL_OPTIONS.gemini;
+  sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join(""); sel.value = opts[0];
+  $("model-custom-wrap").style.display = "none";
+}
+$("model-select").addEventListener("change", function(){ $("model-custom-wrap").style.display = (this.value === "Custom...") ? "block" : "none"; });
+function currentModel(){ return $("model-select").value === "Custom..." ? $("model-custom").value.trim() : $("model-select").value; }
+function detectProvider(key){ if(!key) return null; if(key.startsWith("sk-ant-")) return "anthropic"; if(key.startsWith("sk-")) return "openai"; if(key.startsWith("AIza")) return "gemini"; return null; }
+$("in-aikey").addEventListener("input", function(){
+  const key = this.value.trim(); const detected = detectProvider(key);
+  if(detected){ $("provider-select").value = detected; $("detect-label").textContent = "Detected: " + ({gemini:"Google Gemini",openai:"OpenAI",anthropic:"Anthropic"}[detected]) + " — confirm or change"; }
+  else if(key.length>0){ $("detect-label").textContent = "Could not auto-detect — select manually"; }
+  else { $("detect-label").textContent = "No key entered yet"; }
+  S.provider = $("provider-select").value; refreshModelOptions();
+  $("anthropic-warning").classList.toggle("hidden", $("provider-select").value !== "anthropic");
+});
+$("provider-select").addEventListener("change", function(){ S.provider = this.value; refreshModelOptions(); $("anthropic-warning").classList.toggle("hidden", this.value !== "anthropic"); });
+refreshModelOptions();
+
+/* ================= GOOGLE MAPS / PLACES AUTOCOMPLETE ================= */
+let mapsLoadPromise = null;
+function loadMapsScript(key){
+  if(window.google && window.google.maps) return Promise.resolve();
+  if(mapsLoadPromise) return mapsLoadPromise;
+  mapsLoadPromise = new Promise((resolve, reject) => {
+    const cbName = "__gmapsCb" + Date.now();
+    window[cbName] = () => resolve();
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&callback=${cbName}`;
+    script.onerror = () => { mapsLoadPromise = null; reject(new Error("Failed to load Google Maps script")); };
+    document.head.appendChild(script);
+  });
+  return mapsLoadPromise;
+}
+let autocompleteAttachTimer = null;
+$("in-mapskey").addEventListener("input", function(){
+  clearTimeout(autocompleteAttachTimer);
+  const key = this.value.trim();
+  if(key.length < 15) return;
+  autocompleteAttachTimer = setTimeout(async () => {
+    try{
+      await loadMapsScript(key);
+      attachAutocomplete();
+      $("autocomplete-hint").textContent = "Autocomplete active — start typing the address above.";
+    } catch(e){ $("autocomplete-hint").textContent = "Could not load Maps script: " + e.message; }
+  }, 500);
+});
+function attachAutocomplete(){
+  if(S.autocomplete) return;
+  const input = $("in-address");
+  S.autocomplete = new google.maps.places.Autocomplete(input, { fields:["geometry","formatted_address","address_components"] });
+  S.autocomplete.addListener("place_changed", () => {
+    const place = S.autocomplete.getPlace();
+    if(place && place.geometry && place.geometry.location){
+      const countryComp = (place.address_components||[]).find(c => c.types.includes("country"));
+      S.geocode = { lat: place.geometry.location.lat(), lng: place.geometry.location.lng(), formatted: place.formatted_address || input.value,
+        countryCode: countryComp ? countryComp.short_name : null, countryName: countryComp ? countryComp.long_name : null };
+    }
+  });
+}
+function geocode(address){
+  return new Promise((resolve, reject) => {
+    const geocoder = new google.maps.Geocoder();
+    geocoder.geocode({ address }, (results, status) => {
+      if(status === "OK" && results[0]){
+        const countryComp = (results[0].address_components||[]).find(c => c.types.includes("country"));
+        resolve({ lat: results[0].geometry.location.lat(), lng: results[0].geometry.location.lng(), formatted: results[0].formatted_address,
+          countryCode: countryComp ? countryComp.short_name : null, countryName: countryComp ? countryComp.long_name : null });
+      } else reject(new Error("Geocode failed: " + status));
+    });
+  });
+}
+function renderMap(center, radiusMeters){
+  $("map").innerHTML = "";
+  const map = new google.maps.Map($("map"), { center, zoom: 12 }); S.gmap = map;
+  new google.maps.Marker({ position: center, map, title: $("in-name").value });
+  new google.maps.Circle({ center, radius: radiusMeters, map, fillColor:"#C9A227", fillOpacity:0.08, strokeColor:"#C9A227", strokeOpacity:0.6, strokeWeight:2 });
+}
+
+/* ================= AI CALL WRAPPER ================= */
+async function callAI(prompt, jsonMode){
+  const key = S.aiKey, provider = S.provider, model = S.model || currentModel();
+  if(provider === "gemini"){
+    const body = { contents:[{parts:[{text:prompt}]}] };
+    if(jsonMode) body.generationConfig = { responseMimeType: "application/json" };
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    if(!res.ok) throw new Error("Gemini API error " + res.status + ": " + (await res.text()).slice(0,200));
+    const data = await res.json(); return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  }
+  if(provider === "openai"){
+    const body = { model, messages:[{role:"user", content:prompt}] };
+    if(jsonMode) body.response_format = { type:"json_object" };
+    const res = await fetch("https://api.openai.com/v1/chat/completions", { method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer " + key}, body: JSON.stringify(body) });
+    if(!res.ok) throw new Error("OpenAI API error " + res.status + ": " + (await res.text()).slice(0,200));
+    const data = await res.json(); return data.choices?.[0]?.message?.content || "";
+  }
+  if(provider === "anthropic"){
+    const res = await fetch("https://api.anthropic.com/v1/messages", { method:"POST", headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}, body: JSON.stringify({ model, max_tokens:4096, messages:[{role:"user", content:prompt}] }) });
+    if(!res.ok) throw new Error("Anthropic API error " + res.status + ": " + (await res.text()).slice(0,200));
+    const data = await res.json(); return data.content?.find(c=>c.type==="text")?.text || "";
+  }
+  throw new Error("Unknown provider");
+}
+function extractJSON(text){
+  let t = text.trim().replace(/^```json/i,"").replace(/^```/,"").replace(/```$/,"").trim();
+  const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  if(s !== -1 && e !== -1) t = t.slice(s, e+1);
+  return JSON.parse(t);
+}
+
+/* ================= REGION / DEMOGRAPHIC DATA ================= */
+// Coverage note (honest, not aspirational): US uses the Census Bureau's public Geocoder + ACS5 API,
+// no key required for this volume of use. UK uses postcodes.io (free, keyless) to resolve an output
+// area, then the ONS API for stats. Canada, Australia, and the EU do not have an equally simple,
+// reliable, keyless lat/lng -> statistical-boundary path, so those are left as explicit, labeled
+// fallbacks to AI-estimated for now rather than a fragile half-integration.
+const SUPPORTED_REGION_APIS = { US:"us_census", GB:"uk_ons" };
+function countryNeedsKey(cc){ return false; } // neither current integration requires a personal key
+
+async function fetchRegionData(lat, lng, countryCode, advancedKey){
+  if(countryCode === "US") return fetchUSCensus(lat, lng, advancedKey);
+  if(countryCode === "GB") return fetchUKONS(lat, lng);
+  if(["CA","AU"].includes(countryCode)) {
+    return { available:false, source:null, note: `Official statistics integration for ${countryCode==="CA"?"Canada":"Australia"} is not yet wired into this tool (reverse-geocoding to the right statistical boundary is non-trivial without a dedicated service) — falling back to AI-estimated figures.` };
+  }
+  const euCountries = ["DE","FR","IT","ES","NL","BE","SE","PL","AT","IE","DK","FI","PT","GR","CZ","RO","HU"];
+  if(euCountries.includes(countryCode)){
+    return { available:false, source:null, note: "Eurostat coverage varies significantly by member state and is not yet wired into this tool — falling back to AI-estimated figures." };
+  }
+  return { available:false, source:null, note: `No public catchment-level demographic API is available for this region (${countryCode||"unknown country"}) — using AI-estimated figures, same as the rest of this tool's parameters.` };
+}
+
+async function fetchUSCensus(lat, lng, key){
+  // Step 1: reverse-geocode lat/lng to a Census tract via the Census Bureau's own geocoder (free, no key).
+  const geoUrl = `https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x=${lng}&y=${lat}&benchmark=Public_AR_Current&vintage=Current_Current&layers=10&format=json`;
+  const geoRes = await fetch(geoUrl);
+  if(!geoRes.ok) throw new Error("Census geocoder error " + geoRes.status);
+  const geoData = await geoRes.json();
+  const tractInfo = geoData?.result?.geographies?.["Census Tracts"]?.[0];
+  if(!tractInfo) throw new Error("Could not resolve a Census tract for this location");
+  const state = tractInfo.STATE, county = tractInfo.COUNTY, tract = tractInfo.TRACT;
+
+  // Step 2: pull ACS 5-year estimates for that tract — population, median household income, race breakdown.
+  const vars = "B01003_001E,B19013_001E,B02001_001E,B02001_002E,B02001_003E,B02001_005E,B03003_003E,B11001_001E";
+  const keyParam = key ? `&key=${key}` : "";
+  const acsUrl = `https://api.census.gov/data/2022/acs/acs5?get=${vars}&for=tract:${tract}&in=state:${state}+county:${county}${keyParam}`;
+  const acsRes = await fetch(acsUrl);
+  if(!acsRes.ok) throw new Error("Census ACS API error " + acsRes.status + (acsRes.status===429 ? " (rate-limited — an optional API key raises this limit)" : ""));
+  const acsRows = await acsRes.json();
+  const header = acsRows[0], row = acsRows[1];
+  const idx = (name) => header.indexOf(name);
+  const totalPop = parseInt(row[idx("B01003_001E")]) || null;
+  const medianIncome = parseInt(row[idx("B19013_001E")]) || null;
+  const raceTotal = parseInt(row[idx("B02001_001E")]) || 1;
+  const white = parseInt(row[idx("B02001_002E")]) || 0;
+  const black = parseInt(row[idx("B02001_003E")]) || 0;
+  const asian = parseInt(row[idx("B02001_005E")]) || 0;
+  const hispanic = parseInt(row[idx("B03003_003E")]) || 0;
+  const households = parseInt(row[idx("B11001_001E")]) || null;
+  const pct = (n) => raceTotal>0 ? Math.round(100*n/raceTotal) : null;
+  return {
+    available:true, source:"US Census Bureau, ACS 5-Year Estimates (2022), tract-level",
+    note:"Single-tract snapshot nearest the project address — a true radius-based aggregate would blend several tracts; treat as directionally representative of the immediate area, not a precise radius computation.",
+    totalPopulation: totalPop, medianHouseholdIncomeUSD: medianIncome, households,
+    raceBreakdownPct: { white: pct(white), black: pct(black), asian: pct(asian), hispanicAny: hispanic ? Math.round(100*hispanic/raceTotal) : null },
+  };
+}
+
+async function fetchUKONS(lat, lng){
+  // Step 1: free, keyless UK postcode/area lookup from lat/lng.
+  const ppUrl = `https://api.postcodes.io/postcodes?lon=${lng}&lat=${lat}&limit=1`;
+  const ppRes = await fetch(ppUrl);
+  if(!ppRes.ok) throw new Error("postcodes.io error " + ppRes.status);
+  const ppData = await ppRes.json();
+  const nearest = ppData?.result?.[0];
+  if(!nearest) throw new Error("Could not resolve a UK postcode/output area for this location");
+  return {
+    available:true, source:"postcodes.io (UK ONS geography reference)",
+    note:"Resolved to nearest UK output area/LSOA boundary reference; full ONS demographic table lookup for this specific area is not yet wired in beyond the boundary identifier — population/income figures below are AI-estimated, anchored to this confirmed real location context.",
+    resolvedArea: nearest.admin_ward || nearest.parish || nearest.postcode, region: nearest.region, lsoa: nearest.lsoa,
+    totalPopulation: null, medianHouseholdIncomeUSD: null, raceBreakdownPct: null,
+  };
+}
+
+/* ================= SETUP CONFIRM ================= */
+$("confirm-setup-btn").addEventListener("click", async () => {
+  S.mapsKey = $("in-mapskey").value.trim(); S.aiKey = $("in-aikey").value.trim();
+  S.provider = $("provider-select").value; S.model = currentModel();
+  $("maps-status").textContent = "Maps: testing…"; $("maps-status").className = "status-badge status-pending";
+  $("ai-status").textContent = "AI: testing…"; $("ai-status").className = "status-badge status-pending";
+  try{
+    if(S.mapsKey){
+      await loadMapsScript(S.mapsKey);
+      const addr = $("in-address").value.trim();
+      if(!addr) throw new Error("Address field is empty — type or select an address first");
+      if(!S.geocode) S.geocode = await geocode(addr);
+      $("maps-status").textContent = "Maps: connected ✓"; $("maps-status").className = "status-badge status-ok";
+    } else { $("maps-status").textContent = "Maps: skipped (no key)"; $("maps-status").className = "status-badge status-fail"; }
+  } catch(err){ $("maps-status").textContent = "Maps: failed — " + err.message; $("maps-status").className = "status-badge status-fail"; }
+  try{
+    if(S.aiKey){
+      const reply = await callAI("Reply with exactly one word: OK", false);
+      if(reply){ $("ai-status").textContent = "AI: connected ✓ (" + S.model + ")"; $("ai-status").className = "status-badge status-ok"; } else throw new Error("empty response");
+    } else { $("ai-status").textContent = "AI: skipped (no key)"; $("ai-status").className = "status-badge status-fail"; }
+  } catch(err){ $("ai-status").textContent = "AI: failed — " + err.message; $("ai-status").className = "status-badge status-fail"; }
+  $("continue-row").style.display = "flex";
+});
+$("continue-btn").addEventListener("click", () => {
+  collapseSetup(); showStep("demo"); runDemoFetch();
+});
+$("edit-setup-btn").addEventListener("click", () => { showStep("setup"); });
+function collapseSetup(){
+  $("setup-summary").classList.remove("hidden");
+  const addr = S.geocode ? S.geocode.formatted : $("in-address").value;
+  $("summary-text").textContent = `${$("in-name").value} · ${addr} · ${$("in-radius").value}km · groups: ${S.activeGroups.join(", ")} · ${S.aiKey? S.provider+" ("+S.model+") ✓":"AI —"}`;
+}
+
+/* ================= DEMOGRAPHIC / INCOME DATA STEP ================= */
+$("chk-show-advanced-key").addEventListener("change", function(){ $("advanced-key-wrap").classList.toggle("hidden", !this.checked); });
+$("refetch-demo-btn").addEventListener("click", () => runDemoFetch());
+$("demo-continue-btn").addEventListener("click", () => showStep("stage0"));
+$("demo-skip-btn").addEventListener("click", () => { S.regionData = null; showStep("stage0"); });
+
+async function runDemoFetch(){
+  if(!S.geocode || !S.geocode.lat){ $("demo-status").textContent = "No geocoded location available — add a Maps key and confirm setup first, or skip this step."; $("demo-card").innerHTML=""; return; }
+  const cc = S.geocode.countryCode;
+  $("demo-status").innerHTML = `<span class="loader"></span> Detected region: ${S.geocode.countryName||cc||"unknown"}. Checking for official statistics…`;
+  $("demo-card").innerHTML = "";
+  try{
+    const key = $("in-statskey") ? $("in-statskey").value.trim() : "";
+    const data = await fetchRegionData(S.geocode.lat, S.geocode.lng, cc, key);
+    S.regionData = data;
+    if(data.available){
+      $("demo-status").textContent = `Official statistics found — source: ${data.source}.`;
+      $("demo-card").innerHTML = `<div class="pdcard">
+        <div class="pdmeta" style="margin-bottom:8px;">${data.note}</div>
+        ${data.totalPopulation ? `<div class="pdrow"><b>Population (tract)</b> ${data.totalPopulation.toLocaleString()}</div>` : ""}
+        ${data.medianHouseholdIncomeUSD ? `<div class="pdrow"><b>Median household income</b> $${data.medianHouseholdIncomeUSD.toLocaleString()}</div>` : ""}
+        ${data.households ? `<div class="pdrow"><b>Households</b> ${data.households.toLocaleString()}</div>` : ""}
+        ${data.raceBreakdownPct ? `<div class="pdrow"><b>Race/ethnicity mix (approx.)</b> White ${data.raceBreakdownPct.white}%, Black ${data.raceBreakdownPct.black}%, Asian ${data.raceBreakdownPct.asian}%, Hispanic (any race) ${data.raceBreakdownPct.hispanicAny}%</div>` : ""}
+        ${data.resolvedArea ? `<div class="pdrow"><b>Resolved area</b> ${data.resolvedArea}${data.region?(", "+data.region):""}</div>` : ""}
+      </div>`;
+    } else {
+      $("demo-status").textContent = `No official source available for this region.`;
+      $("demo-card").innerHTML = `<div class="disclaimer">${data.note}</div>`;
+    }
+  } catch(err){
+    S.regionData = { available:false, source:null, note:"Fetch failed: " + err.message + " — falling back to AI-estimated figures." };
+    $("demo-status").textContent = "Could not fetch official statistics.";
+    $("demo-card").innerHTML = `<div class="disclaimer bad">${S.regionData.note}</div>`;
+  }
+}
+
+/* ================= STAGE 0: PERSONA DISCOVERY ================= */
+function priceSlice(lo, hi, pref){
+  const span = hi-lo;
+  if(pref === "lower") return [lo, lo+span*0.45];
+  if(pref === "upper") return [lo+span*0.55, hi];
+  if(pref === "mid") return [lo+span*0.27, lo+span*0.73];
+  return [lo, hi];
+}
+function validateCandidate(p, P){
+  if(!p || !p.name) return null;
+  const group = ALL_GROUPS.includes(p.group) && S.activeGroups.includes(p.group) ? p.group : null;
+  if(!group) return null;
+  const basisSet = ["income_emi","capital_ratio","rent_ratio","nightly_budget_ratio","none"];
+  const financialBasis = basisSet.includes(p.financialBasis) ? p.financialBasis : "none";
+  let dims = Array.isArray(p.dimensions) ? p.dimensions.filter(d=>d&&d.name).map(d=>({
+    name:String(d.name).slice(0,60), weight:clip(parseFloat(d.weight)||0.2,0.05,0.5),
+    mean:clip(parseFloat(d.mean)||6,1,10), sd:clip(parseFloat(d.sd)||1.5,0.3,3),
+    gapText:d.gapText?String(d.gapText).slice(0,120):(d.name+" below expectation"),
+    desireText:d.desireText?String(d.desireText).slice(0,120):("A strong "+d.name.toLowerCase()),
+  })) : [];
+  if(dims.length===0) dims=[{name:"Overall fit confidence",weight:0.3,mean:6,sd:1.5,gapText:"Overall fit unproven",desireText:"Overall confidence the project delivers as promised"}];
+  dims = dims.slice(0,4);
+  const prefSet = ["lower","mid","upper","full"];
+  return {
+    name:String(p.name).slice(0,80), group,
+    ageMin:clip(parseInt(p.ageMin)||30,18,80), ageMax:clip(parseInt(p.ageMax)||50,19,85),
+    householdNote:p.householdNote?String(p.householdNote).slice(0,100):"",
+    shareOfGroup:clip(parseFloat(p.shareOfGroup)||0.2,0.02,1),
+    financialBasis, financialLow:parseFloat(p.financialLow)||0, financialHigh:parseFloat(p.financialHigh)||0,
+    pricePreference: prefSet.includes(p.pricePreference) ? p.pricePreference : "full",
+    catchmentProbability:clip(parseFloat(p.catchmentProbability) ?? 0.7,0.1,1),
+    dimensions:dims,
+  };
+}
+
+$("gen-candidates-btn").addEventListener("click", async () => {
+  if(!S.aiKey){ $("candidates-status").textContent = "Add an AI key in step 3 first."; return; }
+  $("candidates-status").innerHTML = '<span class="loader"></span> discovering personas from catchment…';
+  const P = collectParams();
+  const pools = computeGroupPools(P);
+  const numPersonas = parseInt($("in-numpersonas").value) || 100;
+  const floor = parseInt($("in-floor").value) || 5;
+  const groupList = S.activeGroups.map(g => `${g} (pool ~${Math.round(pools[g]||0)})`).join(", ");
+  const gccNote = S.gccFlag ? " The office component is specifically positioned for Global Capability Centers (GCC)." : "";
+  let regionNote = "No verified official demographic/income data was available for this catchment — use general, well-known knowledge about this location if you have any, clearly understanding it is unverified.";
+  if(S.regionData && S.regionData.available){
+    const d = S.regionData;
+    const parts = [];
+    if(d.totalPopulation) parts.push(`tract population ${d.totalPopulation.toLocaleString()}`);
+    if(d.medianHouseholdIncomeUSD) parts.push(`median household income $${d.medianHouseholdIncomeUSD.toLocaleString()} USD`);
+    if(d.raceBreakdownPct) parts.push(`approximate ethnic composition: White ${d.raceBreakdownPct.white}%, Black ${d.raceBreakdownPct.black}%, Asian ${d.raceBreakdownPct.asian}%, Hispanic ${d.raceBreakdownPct.hispanicAny}% (these overlap/don't sum to 100, Census categories)`);
+    regionNote = `VERIFIED OFFICIAL STATISTICS for this catchment (source: ${d.source}): ${parts.join("; ")}. Use this real data to calibrate household income ranges and to make the ethnic/cultural mix of names and household descriptions genuinely reflective of this specific place — do not default to a single dominant ethnicity if the real data shows a mix.`;
+  }
+  const prompt = `You are mapping the realistic population of buyer/tenant types that already exist in a catchment area, BEFORE considering any specific real estate project. Do not mention or consider any project's price, rent, or ADR — this is purely about who lives, works, or invests in this area today.
+
+CATCHMENT: ${P.address}, radius ${P.radius}km.
+${regionNote}
+Active groups and their already-fixed pool sizes (do not invent absolute population numbers — only propose each persona's relative SHARE within its group): ${groupList}.${gccNote}
+
+Propose exactly ${numPersonas} diverse candidate personas. Allocate them across the active groups roughly proportional to each group's relative pool size, but every active group must get at least ${floor} personas.
+
+DIVERSITY REQUIREMENTS (apply across all personas within each group, not just one or two examples):
+1. Household structure — vary genuinely, do not default only to traditional nuclear-family templates. Realistic examples include a nuclear family of 4, a joint family of 5+ with a senior parent living in, a single professional, a young couple with no kids, a retired couple downsizing, and an unmarried couple co-purchasing.
+2. Financial spread — within each group, deliberately spread financialLow/financialHigh across the realistic affordability curve for that catchment, not clustered around one band. Include some personas near the lower-affordable edge (a stretch purchase/lease for them), some comfortably mid-range, and some well above the typical bar (for whom price is not the binding constraint). Do not give every persona in a group a similar financial range.
+3. Decision-driver variety — vary which dimension matters MOST to each persona (their highest-weight dimension). Not every residential persona should lead with the same concern (e.g. service quality) — some should be primarily price-driven, some primarily brand/status-driven, some primarily wellness-driven, some primarily safety/family-driven, some primarily convenience-driven. The mix of top-weighted dimensions across personas in the same group should look genuinely different from persona to persona.
+4. Demographic representation — reflect the real, lived diversity of this type of catchment in names, ages, and household composition (ethnic, cultural, and family-structure variety), grounded in the regional context above where it's verified, and using honest general knowledge where it isn't. Do not let one demographic pattern dominate every persona in a group unless the verified data genuinely supports that.
+
+Base each persona's financial capacity on realistic demographics for this type of catchment — this describes who they ARE, not what any specific project costs.
+
+Respond ONLY with a JSON array, no markdown fences, no extra text. Each element:
+{
+  "name": "<short label resembling a real household/decision-maker>",
+  "group": "<one of: ${S.activeGroups.join(", ")}>",
+  "ageMin": <int>, "ageMax": <int>,
+  "householdNote": "<short phrase>",
+  "shareOfGroup": <0.02-1.0, this persona's share of its group's pool; shares within a group should sum to roughly 1.0>,
+  "financialBasis": "<one of: income_emi, capital_ratio, rent_ratio, nightly_budget_ratio, none>",
+  "financialLow": <number>, "financialHigh": <number>,
+  "pricePreference": "<one of: lower, mid, upper, full -- which price tier of whatever product exists they'd naturally gravitate to, NOT a specific number>",
+  "catchmentProbability": <0-1>,
+  "dimensions": [ {"name":"<label>","weight":<0.1-0.4>,"mean":<1-10>,"sd":<0.5-2.5>,"gapText":"<short phrase: the risk/objection if this scores low>","desireText":"<short phrase: what they're hoping to experience if this dimension goes well>"} ]
+}
+financialBasis meanings: income_emi (financialLow/High = annual income Rs Cr) for residential buyers; capital_ratio (financialLow/High = available capital Rs Cr) for investors; rent_ratio (financialLow/High = max acceptable rent Rs/sqft/month) for office tenants; nightly_budget_ratio (financialLow/High = travel budget Rs/night) for hotel guests; none for retail/other decision-makers.`;
+
+  try{
+    const text = await callAI(prompt, true);
+    const arr = extractJSON(text);
+    S.candidates = arr.map(p => validateCandidate(p, P)).filter(Boolean);
+    S.candPage = 1;
+    renderCandidates();
+    $("candidates-status").textContent = `${S.candidates.length} candidates discovered across ${new Set(S.candidates.map(c=>c.group)).size} groups.`;
+    $("continue-stage1-btn").disabled = S.candidates.length === 0;
+    renderBandsTable();
+  } catch(err){ $("candidates-status").textContent = "Discovery failed: " + err.message; }
+});
+$("continue-stage1-btn").addEventListener("click", () => { buildRefineFields(); showStep("refine"); });
+$("clear-candidates-btn").addEventListener("click", () => { S.candidates=[]; renderCandidates(); $("continue-stage1-btn").disabled = true; });
+
+/* ================= PRODUCT ATTRIBUTE REFINEMENT (narrative only, no math changes) ================= */
+function buildRefineFields(){
+  const g = S.activeGroups;
+  let html = "";
+  if(g.includes("Residential") || g.includes("Investor")){
+    html += `<div class="row row3">
+      <div class="field"><label>3BHK size range (sqft)</label><input id="rf-3bhk-size" placeholder="e.g. 2560-3390"></div>
+      <div class="field"><label>4BHK size range (sqft)</label><input id="rf-4bhk-size" placeholder="e.g. 3895-4825"></div>
+      <div class="field"><label>Residential segment tier</label><select id="rf-res-tier"><option value="">Not specified</option><option>Mass / affordable</option><option>Mid-market</option><option selected>Aspirational premium</option><option>Premium</option><option>Ultra-luxury</option></select></div>
+    </div>`;
+  }
+  if(g.includes("Office Tenant")){
+    html += `<div class="row row3">
+      <div class="field"><label>Certification level</label><input id="rf-office-cert" placeholder="e.g. LEED Gold, WELL, IGBC"></div>
+      <div class="field"><label>Floor plate note</label><input id="rf-office-floorplate" placeholder="e.g. 35,000 sqft column-free floors"></div>
+      <div class="field"><label>Office positioning</label><select id="rf-office-tier"><option value="">Not specified</option><option selected>Grade A multi-tenant</option><option>GCC-anchor campus</option><option>Boutique / mid-market</option></select></div>
+    </div>`;
+  }
+  if(g.includes("Hospitality")){
+    html += `<div class="row row3">
+      <div class="field"><label>Operator / brand name</label><input id="rf-hotel-brand" placeholder="e.g. Marriott, independent lifestyle brand"></div>
+      <div class="field"><label>Star rating</label><select id="rf-hotel-star"><option value="">Not specified</option><option>4-star</option><option selected>5-star business</option><option>5-star luxury / lifestyle</option></select></div>
+      <div class="field"></div>
+    </div>`;
+  }
+  if(g.includes("Retail Tenant")){
+    html += `<div class="row row3">
+      <div class="field"><label>Anchor tenants (if known)</label><input id="rf-retail-anchors" placeholder="e.g. premium grocery, 2 flagship F&amp;B"></div>
+      <div class="field"><label>Retail positioning</label><select id="rf-retail-tier"><option value="">Not specified</option><option>Neighbourhood convenience</option><option selected>Curated F&amp;B-led high street</option><option>Destination/regional mall</option><option>Ultra-lux branded retail</option></select></div>
+      <div class="field"></div>
+    </div>`;
+  }
+  $("refine-fields").innerHTML = html || '<div class="empty-state">No groups need product attributes.</div>';
+}
+function collectRefineParams(){
+  const out = {};
+  if($("rf-3bhk-size")) out.bhk3Size = $("rf-3bhk-size").value.trim();
+  if($("rf-4bhk-size")) out.bhk4Size = $("rf-4bhk-size").value.trim();
+  if($("rf-res-tier")) out.resTier = $("rf-res-tier").value;
+  if($("rf-office-cert")) out.officeCert = $("rf-office-cert").value.trim();
+  if($("rf-office-floorplate")) out.officeFloorplate = $("rf-office-floorplate").value.trim();
+  if($("rf-office-tier")) out.officeTier = $("rf-office-tier").value;
+  if($("rf-hotel-brand")) out.hotelBrand = $("rf-hotel-brand").value.trim();
+  if($("rf-hotel-star")) out.hotelStar = $("rf-hotel-star").value;
+  if($("rf-retail-anchors")) out.retailAnchors = $("rf-retail-anchors").value.trim();
+  if($("rf-retail-tier")) out.retailTier = $("rf-retail-tier").value;
+  return out;
+}
+function describeGroupAttrs(group, attrs){
+  if(group==="Residential" || group==="Investor"){
+    const bits = [];
+    if(attrs.bhk3Size) bits.push(`3BHK ${attrs.bhk3Size} sqft`);
+    if(attrs.bhk4Size) bits.push(`4BHK ${attrs.bhk4Size} sqft`);
+    if(attrs.resTier) bits.push(`positioned as ${attrs.resTier}`);
+    return bits.join(", ") || null;
+  }
+  if(group==="Office Tenant"){
+    const bits = [];
+    if(attrs.officeTier) bits.push(attrs.officeTier);
+    if(attrs.officeCert) bits.push(`certification: ${attrs.officeCert}`);
+    if(attrs.officeFloorplate) bits.push(attrs.officeFloorplate);
+    return bits.join(", ") || null;
+  }
+  if(group==="Hospitality"){
+    const bits = [];
+    if(attrs.hotelBrand) bits.push(`operator: ${attrs.hotelBrand}`);
+    if(attrs.hotelStar) bits.push(attrs.hotelStar);
+    return bits.join(", ") || null;
+  }
+  if(group==="Retail Tenant"){
+    const bits = [];
+    if(attrs.retailTier) bits.push(attrs.retailTier);
+    if(attrs.retailAnchors) bits.push(`anchor tenants: ${attrs.retailAnchors}`);
+    return bits.join(", ") || null;
+  }
+  return null;
+}
+
+$("gen-refine-btn").addEventListener("click", async () => {
+  if(!S.aiKey){ $("refine-status").textContent = "Add an AI key in step 3 first — or skip this step."; return; }
+  S.productAttrs = collectRefineParams();
+  const groupsWithAttrs = S.activeGroups.filter(g => describeGroupAttrs(g, S.productAttrs));
+  if(groupsWithAttrs.length === 0){ $("refine-status").textContent = "No product attributes entered — nothing to refine. Skip, or fill in some fields above."; return; }
+  $("refine-status").innerHTML = '<span class="loader"></span> refining experience language for this specific product…';
+  const groupBlocks = groupsWithAttrs.map(g => `- ${g}: ${describeGroupAttrs(g, S.productAttrs)} (persona examples in this group: ${S.candidates.filter(c=>c.group===g).slice(0,4).map(c=>c.name).join("; ")})`).join("\n");
+  const prompt = `You previously helped identify realistic buyer/tenant personas for a real estate catchment, independent of any specific project. Now the actual product's attributes are known. For EACH group below, write a short 2-3 sentence "experience context" describing how someone in that group should now think about their wants and concerns, GIVEN these specific real product attributes. This rewrites narrative framing only — it does not change anyone's underlying affordability or financial fit, which is determined elsewhere.
+
+GROUPS AND THEIR REAL PRODUCT ATTRIBUTES:
+${groupBlocks}
+
+Respond ONLY with a JSON object, no markdown fences, no extra text, keyed by exact group name:
+{ "${groupsWithAttrs[0]}": "<2-3 sentence experience context for this group>"${groupsWithAttrs.length>1 ? ', "...": "..."' : ""} }`;
+  try{
+    const text = await callAI(prompt, true);
+    const data = extractJSON(text);
+    S.productContext = Object.assign({}, S.productContext, data);
+    $("refine-status").textContent = `Refined experience context for ${Object.keys(data).length} group(s).`;
+    $("refine-preview").innerHTML = Object.entries(data).map(([g,txt]) => `<div class="pdcard"><div class="pdname">${g}</div><div class="pdmeta">${txt}</div></div>`).join("");
+  } catch(err){
+    $("refine-status").textContent = "Refinement failed: " + err.message + " — you can skip this step instead.";
+  }
+});
+$("skip-refine-btn").addEventListener("click", () => { S.productContext = {}; showStep("stage1"); });
+$("continue-stage1-btn2").addEventListener("click", () => { showStep("stage1"); });
+
+function groupClass(group){ return ({Investor:"grp-investor","Office Tenant":"grp-office",Hospitality:"grp-hospitality","Retail Tenant":"grp-retail"})[group]||""; }
+const CAND_PER_PAGE = 10;
+function renderCandidates(){
+  const c = $("candidates-container");
+  if(S.candidates.length===0){ c.innerHTML='<div class="empty-state">No candidates yet. Discover them with AI above.</div>'; $("candidates-pager").innerHTML=""; return; }
+  const sorted = S.candidates.slice().sort((a,b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+  S.candPage = renderPager("candidates-pager", S.candPage, sorted.length, CAND_PER_PAGE, (p) => { S.candPage=p; renderCandidates(); });
+  const pageItems = sorted.slice((S.candPage-1)*CAND_PER_PAGE, S.candPage*CAND_PER_PAGE);
+  c.innerHTML = pageItems.map(p => `<div class="pdcard ${groupClass(p.group)}"><div class="pdname">${p.name} <span style="color:var(--slate-2);font-weight:400;">&middot; ${p.group}</span></div><div class="pdmeta">${p.householdNote||""} &middot; age ${p.ageMin}-${p.ageMax} &middot; share ${Math.round(p.shareOfGroup*100)}% &middot; pref: ${p.pricePreference}</div></div>`).join("");
+}
+
+/* ================= SHARED ENGINE ================= */
+function bucketScore(ratio, loCut=0.8, midCut=1.0, hiCut=1.3){
+  if(ratio>=hiCut) return 9.5;
+  if(ratio>=midCut) return 7.0+2.5*(ratio-midCut)/(hiCut-midCut);
+  if(ratio>=loCut) return 4.0+3.0*(ratio-loCut)/(midCut-loCut);
+  return Math.max(1.5, 4.0*(ratio/loCut));
+}
+function randNorm(mean,sd){ let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random(); return mean+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function randUnif(lo,hi){ return lo+Math.random()*(hi-lo); }
+function maxAffordablePriceCr(annualIncomeCr, ratePct, years=20, emiRatio=0.40, downPct=0.20){
+  const monthlyIncome=annualIncomeCr*1e7/12, maxEmi=monthlyIncome*emiRatio;
+  const r=(ratePct/100)/12, n=years*12, annuity=(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n));
+  return ((maxEmi*annuity)/(1-downPct))/1e7;
+}
+function genAgentFromDef(persona, P){
+  let ratio=null; const comps={};
+  if(persona.financialBasis==="income_emi"){
+    const [lo,hi]=priceSlice(P.resLo,P.resHi,persona.pricePreference); const ticket=randUnif(lo,hi);
+    const income=randUnif(persona.financialLow||0.5, persona.financialHigh||1.5);
+    ratio = maxAffordablePriceCr(income,P.loanRate)/ticket; comps["Affordability fit"]=bucketScore(ratio);
+  } else if(persona.financialBasis==="capital_ratio"){
+    const [lo,hi]=priceSlice(P.resLo,P.resHi,persona.pricePreference); const ticket=randUnif(lo,hi);
+    const capital=randUnif(persona.financialLow||2, persona.financialHigh||6);
+    ratio = capital/ticket; comps["Affordability fit"]=bucketScore(ratio);
+  } else if(persona.financialBasis==="rent_ratio"){
+    const [lo,hi]=priceSlice(P.officeLo,P.officeHi,persona.pricePreference); const quoted=randUnif(lo,hi);
+    const maxRent=randUnif(persona.financialLow||60, persona.financialHigh||180);
+    ratio = maxRent/quoted; comps["Rent affordability fit"]=bucketScore(ratio);
+  } else if(persona.financialBasis==="nightly_budget_ratio"){
+    const [lo,hi]=priceSlice(P.adrLo,P.adrHi,persona.pricePreference); const adr=randUnif(lo,hi);
+    const budget=randUnif(persona.financialLow||9000, persona.financialHigh||18000);
+    ratio = budget/adr; comps["Nightly budget fit"]=bucketScore(ratio);
+  }
+  persona.dimensions.forEach(d => { comps[d.name]=clip(randNorm(d.mean,d.sd),1,10); });
+  const catchment = Math.random() < persona.catchmentProbability;
+  if(!catchment) Object.keys(comps).forEach(k => comps[k]=Math.max(1,comps[k]-1.5));
+  const weights={}; let dimWeightSum=persona.dimensions.reduce((s,d)=>s+d.weight,0);
+  persona.dimensions.forEach(d => weights[d.name]=d.weight);
+  if(ratio!==null){ const fk=Object.keys(comps).find(k=>!weights[k]); weights[fk]=Math.max(0.2,1-dimWeightSum); }
+  const wsum=Object.values(weights).reduce((a,b)=>a+b,0);
+  const final=Object.keys(comps).reduce((acc,k)=>acc+(weights[k]||0.1)*comps[k],0)/wsum;
+  return { ratio, catchment, comps, final };
+}
+function gapMapFor(persona){
+  const map={}; persona.dimensions.forEach(d=>map[d.name]=d.gapText);
+  map["Affordability fit"]="EMI/capital-based affordability tight relative to price"; map["Rent affordability fit"]="Lease rate vs benchmark not yet justified"; map["Nightly budget fit"]="Room rate near top of travel budget";
+  return map;
+}
+
+/* ================= ADAPTIVE SAMPLING BANDS ================= */
+function defaultBands(){ return [{min:10000,rate:10},{min:1000,rate:25},{min:100,rate:50},{min:0,rate:100}]; }
+let S_bands = defaultBands();
+function renderBandsTable(){
+  const tbody = $("bands-table").querySelector("tbody");
+  tbody.innerHTML = S_bands.map((b,i) => `<tr><td><input class="band-edit" data-i="${i}" data-f="min" value="${b.min}"></td><td><input class="band-edit" data-i="${i}" data-f="rate" value="${b.rate}"></td></tr>`).join("");
+  tbody.querySelectorAll(".band-edit").forEach(inp => inp.addEventListener("change", () => {
+    const i=parseInt(inp.dataset.i), f=inp.dataset.f; S_bands[i][f]=parseFloat(inp.value)||S_bands[i][f];
+  }));
+}
+function adaptiveRate(tap){
+  const sorted = S_bands.slice().sort((a,b)=>b.min-a.min);
+  for(const b of sorted) if(tap >= b.min) return clip(b.rate/100, 0.01, 1);
+  return 1;
+}
+
+/* ================= LIVE RUN (shared) ================= */
+/* ================= LIVE SWARM VISUALIZATION ================= */
+const GROUP_COLORS = { "Residential":"#5BBFA8", "Investor":"#9098A8", "Office Tenant":"#6E8FD9", "Hospitality":"#E0A05E", "Retail Tenant":"#D981A8" };
+const Swarm = { ctx:null, canvas:null, particles:[], anchorsPx:{}, raf:null, maxParticles:900, running:false, mode:"abstract", gmap:null, mapReady:false };
+
+function householdMemberCount(note){
+  if(!note) return 1;
+  const n = note.toLowerCase();
+  let total = 0;
+  const matches = n.matchAll(/(\d+)\s*(adult|kid|child|children|senior|parent)/g);
+  for(const m of matches) total += parseInt(m[1]) || 0;
+  if(total === 0){
+    if(/single|1 adult|individual|solo/.test(n)) return 1;
+    if(/couple|2 adults/.test(n)) return 2;
+    return 1;
+  }
+  return clip(total, 1, 6);
+}
+
+// Procedural per-persona color via golden-angle hue rotation, stable across runs for the same name.
+function personaColor(name){
+  const h = hashStr(name || "x");
+  const hue = (h * 137.508) % 360; // golden angle in degrees
+  return `hsl(${Math.round(hue)}, 62%, 60%)`;
+}
+
+// Great-circle offset: given a start lat/lng, a bearing (radians), and a distance (km), return the destination lat/lng.
+function latLngOffset(lat, lng, bearingRad, distanceKm){
+  const R = 6371;
+  const lat1 = lat*Math.PI/180, lng1 = lng*Math.PI/180;
+  const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distanceKm/R) + Math.cos(lat1)*Math.sin(distanceKm/R)*Math.cos(bearingRad));
+  const lng2 = lng1 + Math.atan2(Math.sin(bearingRad)*Math.sin(distanceKm/R)*Math.cos(lat1), Math.cos(distanceKm/R)-Math.sin(lat1)*Math.sin(lat2));
+  return { lat: lat2*180/Math.PI, lng: lng2*180/Math.PI };
+}
+
+const DARK_MAP_STYLE = [
+  {elementType:"geometry",stylers:[{color:"#10182B"}]},
+  {elementType:"labels.text.stroke",stylers:[{color:"#10182B"}]},
+  {elementType:"labels.text.fill",stylers:[{color:"#7C8699"}]},
+  {featureType:"administrative",elementType:"geometry",stylers:[{color:"#2A3550"}]},
+  {featureType:"poi",stylers:[{visibility:"off"}]},
+  {featureType:"road",elementType:"geometry",stylers:[{color:"#1B2440"}]},
+  {featureType:"road",elementType:"labels",stylers:[{visibility:"off"}]},
+  {featureType:"transit",stylers:[{visibility:"off"}]},
+  {featureType:"water",elementType:"geometry",stylers:[{color:"#0C1224"}]},
+];
+
+function initSwarm(groups){
+  let mapWorked = false;
+  if(S.mapsKey && S.geocode && S.geocode.lat && window.google && window.google.maps){
+    try{ initMapSwarm(groups); mapWorked = true; } catch(e){ console.warn("Map swarm init failed, falling back:", e); }
+  }
+  if(!mapWorked) initAbstractSwarm(groups);
+  renderSwarmLegend(groups);
+  if(!Swarm.running){ Swarm.running = true; swarmFrame(); }
+}
+
+function initAbstractSwarm(groups){
+  Swarm.mode = "abstract";
+  $("swarm-map").style.display = "none"; $("swarm-overlay-canvas").style.display = "none";
+  Swarm.canvas = $("swarm-canvas"); Swarm.canvas.style.display = "block";
+  Swarm.ctx = Swarm.canvas.getContext("2d");
+  Swarm.particles = [];
+  const n = Math.max(1, groups.length);
+  const cx = Swarm.canvas.width/2, cy = Swarm.canvas.height/2, R = Math.min(cx,cy)-24;
+  Swarm.anchorsPx = {};
+  groups.forEach((g,i) => {
+    const angle = (i/n)*Math.PI*2 - Math.PI/2;
+    Swarm.anchorsPx[g] = { x: cx+Math.cos(angle)*R*0.6, y: cy+Math.sin(angle)*R*0.6, clusterR: R*0.45 };
+  });
+}
+
+function initMapSwarm(groups){
+  Swarm.mode = "map";
+  $("swarm-canvas").style.display = "none";
+  $("swarm-map").style.display = "block"; $("swarm-overlay-canvas").style.display = "block";
+  const center = { lat: S.geocode.lat, lng: S.geocode.lng };
+  const radiusKm = parseFloat($("in-radius").value) || 5;
+
+  if(!Swarm.gmap){
+    const zoom = clip(Math.round(14 - Math.log2(Math.max(radiusKm,0.5))), 10, 16);
+    Swarm.gmap = new google.maps.Map($("swarm-map"), {
+      center, zoom, styles: DARK_MAP_STYLE, disableDefaultUI:true, gestureHandling:"none",
+      draggable:false, keyboardShortcuts:false, clickableIcons:false, zoomControl:false,
+    });
+    new google.maps.Marker({ position:center, map:Swarm.gmap, title:$("in-name").value });
+    new google.maps.Circle({ center, radius:radiusKm*1000, map:Swarm.gmap,
+      fillColor:"#C9A227", fillOpacity:0.06, strokeColor:"#C9A227", strokeOpacity:0.5, strokeWeight:1.5 });
+  }
+
+  const recompute = () => {
+    const bounds = Swarm.gmap.getBounds();
+    if(!bounds) return false;
+    const ne = bounds.getNorthEast(), sw = bounds.getSouthWest();
+    const mapDiv = $("swarm-map");
+    const w = mapDiv.offsetWidth || 640, h = mapDiv.offsetHeight || 380;
+    Swarm.proj = { neLat:ne.lat(), neLng:ne.lng(), swLat:sw.lat(), swLng:sw.lng(), w, h };
+    Swarm.canvas = $("swarm-overlay-canvas"); Swarm.canvas.width = w; Swarm.canvas.height = h;
+    Swarm.ctx = Swarm.canvas.getContext("2d");
+    const n = Math.max(1, groups.length);
+    Swarm.anchorsPx = {};
+    groups.forEach((g,i) => {
+      const bearing = (i/n)*Math.PI*2;
+      const dest = latLngOffset(center.lat, center.lng, bearing, radiusKm*0.55);
+      const px = projectLatLng(dest.lat, dest.lng);
+      Swarm.anchorsPx[g] = { x:px.x, y:px.y, clusterR: Math.min(w,h)*0.16 };
+    });
+    Swarm.mapReady = true;
+    return true;
+  };
+  if(!recompute()){
+    google.maps.event.addListenerOnce(Swarm.gmap, "idle", recompute);
+  }
+}
+function projectLatLng(lat, lng){
+  const p = Swarm.proj;
+  const x = (lng - p.swLng) / (p.neLng - p.swLng) * p.w;
+  const y = (p.neLat - lat) / (p.neLat - p.swLat) * p.h;
+  return { x, y };
+}
+
+function renderSwarmLegend(groups){
+  $("swarm-legend").innerHTML = groups.map(g => `<span><span class="swarm-dot" style="background:${GROUP_COLORS[g]||'#C9A227'}"></span>${g}</span>`).join("") +
+    `<span style="margin-left:auto;color:#5C6470;">color = persona &middot; position = group &middot; opacity = conviction</span>`;
+}
+function getAnchor(group){ return Swarm.anchorsPx[group] || { x:(Swarm.canvas?Swarm.canvas.width:320)/2, y:(Swarm.canvas?Swarm.canvas.height:210)/2, clusterR:60 }; }
+function addSwarmBurst(group, personaName, decision, memberCount){
+  if(Swarm.mode==="map" && !Swarm.mapReady) return; // skip until projection is ready, avoids drawing in wrong place
+  const a = getAnchor(group);
+  const clusterR = a.clusterR * (0.3+Math.random()*0.7);
+  const clusterAngle = Math.random()*Math.PI*2;
+  const baseX = a.x + Math.cos(clusterAngle)*clusterR, baseY = a.y + Math.sin(clusterAngle)*clusterR;
+  const targetAlpha = decision==="Likely yes" ? 1.0 : decision==="Maybe / negotiable" ? 0.55 : 0.22;
+  const color = personaColor(personaName);
+  for(let k=0;k<memberCount;k++){
+    const jitterAngle = Math.random()*Math.PI*2, jitterR = Math.random()*9;
+    Swarm.particles.push({
+      x: baseX+Math.cos(jitterAngle)*jitterR, y: baseY+Math.sin(jitterAngle)*jitterR,
+      color, alpha:0, targetAlpha, r:2.6, persona:personaName, decision, group,
+    });
+  }
+  if(Swarm.particles.length > Swarm.maxParticles) Swarm.particles.splice(0, Swarm.particles.length-Swarm.maxParticles);
+}
+function swarmFrame(){
+  const ctx = Swarm.ctx;
+  if(ctx && Swarm.canvas){
+    const w = Swarm.canvas.width, h = Swarm.canvas.height;
+    ctx.clearRect(0,0,w,h);
+    if(Swarm.mode === "abstract"){
+      const cx=w/2, cy=h/2, R=Math.min(cx,cy)-24;
+      ctx.strokeStyle="rgba(201,162,39,0.35)"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="rgba(201,162,39,0.04)"; ctx.fill();
+    }
+    Swarm.particles.forEach(p => {
+      if(p.alpha < p.targetAlpha) p.alpha = Math.min(p.targetAlpha, p.alpha+0.06);
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha; ctx.fill(); ctx.globalAlpha = 1;
+    });
+  }
+  if(Swarm.running) Swarm.raf = requestAnimationFrame(swarmFrame);
+}
+
+/* hover tooltip — works on whichever canvas is currently active */
+function setupSwarmHover(){
+  [$("swarm-canvas"), $("swarm-overlay-canvas")].forEach(canvas => {
+    if(!canvas || canvas.__hoverBound) return;
+    canvas.__hoverBound = true;
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width/rect.width, scaleY = canvas.height/rect.height;
+      const mx = (e.clientX-rect.left)*scaleX, my = (e.clientY-rect.top)*scaleY;
+      let nearest=null, nearestD=14;
+      for(let i=Swarm.particles.length-1;i>=0;i--){
+        const p = Swarm.particles[i];
+        const d = Math.hypot(p.x-mx, p.y-my);
+        if(d < nearestD){ nearest = p; nearestD = d; }
+      }
+      const tip = $("swarm-tooltip");
+      if(nearest){
+        tip.textContent = `${nearest.persona} — ${nearest.decision}`;
+        tip.style.left = (e.clientX - canvas.closest(".swarm-wrap").getBoundingClientRect().left + 12) + "px";
+        tip.style.top = (e.clientY - canvas.closest(".swarm-wrap").getBoundingClientRect().top + 12) + "px";
+        tip.classList.remove("hidden");
+      } else { tip.classList.add("hidden"); }
+    });
+    canvas.addEventListener("mouseleave", () => $("swarm-tooltip").classList.add("hidden"));
+  });
+}
+setupSwarmHover();
+
+const SPEED = { slow:{batch:8,delay:140}, normal:{batch:25,delay:70}, fast:{batch:70,delay:30} };
+$("stop-sim-btn").addEventListener("click", () => { S.cancelRun = true; });
+
+async function liveRun(jobs, title){
+  S.cancelRun=false;
+  $("live-title").textContent = title;
+  $("live-section").classList.remove("hidden"); $("live-section").scrollIntoView({behavior:"smooth"});
+  $("ticker").innerHTML=""; $("progress-fill").style.width="0%";
+  ["lc-total","lc-qualified","lc-engaged","lc-likely"].forEach(id => $(id).textContent="0");
+  $("stop-sim-btn").classList.remove("hidden");
+  const presentGroups = [...new Set(jobs.map(j=>j.persona.group))];
+  initSwarm(presentGroups);
+  const speed = SPEED[$("speed-select").value] || SPEED.normal;
+  const total = jobs.length; const results=[]; let idCounter=1;
+  const gapMaps={}; const seen=new Set();
+  jobs.forEach(j => { if(!seen.has(j.persona.name)){ seen.add(j.persona.name); gapMaps[j.persona.name]=gapMapFor(j.persona); } });
+
+  for(let i=0;i<total;i+=speed.batch){
+    if(S.cancelRun) break;
+    const batch = jobs.slice(i, i+speed.batch); const tickerHtml=[];
+    batch.forEach(job => {
+      const r = genAgentFromDef(job.persona, job.P);
+      const final = Math.round(clip(r.final,1,10)*100)/100;
+      const decision = final>=7.5?"Likely yes":final>=5.5?"Maybe / negotiable":"Unlikely / no";
+      const worstDim = Object.entries(r.comps).reduce((a,b)=>b[1]<a[1]?b:a)[0];
+      const gap = r.comps[worstDim]<7.5 ? (gapMaps[job.persona.name][worstDim]||(worstDim+" below expectation")) : "No significant gap identified";
+      const age = Math.floor(randUnif(job.persona.ageMin, job.persona.ageMax+1));
+      const qualified = (r.ratio===null || r.ratio>=0.85) && r.catchment;
+      const agent = { id:"A"+String(idCounter++).padStart(5,"0"), persona:job.persona.name, group:job.persona.group, age,
+        ratio:r.ratio!==null?Math.round(r.ratio*100)/100:null, catchment:r.catchment?"Yes":"No", score:final, decision, gap,
+        qualified:qualified?"Yes":"No", engaged:(qualified&&final>=5.5)?"Yes":"No", likely:(qualified&&final>=7.5)?"Yes":"No" };
+      results.push(agent);
+      addSwarmBurst(job.persona.group, job.persona.name, decision, householdMemberCount(job.persona.householdNote));
+      const badgeClass = decision==="Likely yes"?"t-yes":decision==="Maybe / negotiable"?"t-maybe":"t-no";
+      tickerHtml.push(`<div class="ticker-row"><span><span class="t-cat">${agent.id}</span> ${job.persona.name.slice(0,34)}</span><span><span class="t-badge ${badgeClass}">${decision}</span> ${final.toFixed(1)}</span></div>`);
+    });
+    $("ticker").innerHTML = tickerHtml.reverse().concat(Array.from($("ticker").children).slice(0,10).map(n=>n.outerHTML)).slice(0,12).join("");
+    $("progress-fill").style.width = Math.round(100*results.length/total)+"%";
+    $("lc-total").textContent = results.length.toLocaleString();
+    $("lc-qualified").textContent = results.filter(a=>a.qualified==="Yes").length.toLocaleString();
+    $("lc-engaged").textContent = results.filter(a=>a.engaged==="Yes").length.toLocaleString();
+    $("lc-likely").textContent = results.filter(a=>a.likely==="Yes").length.toLocaleString();
+    await new Promise(r => setTimeout(r, speed.delay));
+  }
+  $("stop-sim-btn").classList.add("hidden");
+  return results;
+}
+
+function aggregateByPersona(agents){
+  const map={};
+  agents.forEach(a => { if(!map[a.persona]) map[a.persona]={persona:a.persona, group:a.group, agents:[]}; map[a.persona].agents.push(a); });
+  return Object.values(map).map(c => {
+    const n=c.agents.length; const likely=c.agents.filter(a=>a.likely==="Yes").length; const qualified=c.agents.filter(a=>a.qualified==="Yes").length;
+    const avgScore=c.agents.reduce((s,a)=>s+a.score,0)/n;
+    const gapCounts={}; c.agents.forEach(a=>{ if(a.gap!=="No significant gap identified") gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
+    const topGapEntry=Object.entries(gapCounts).sort((x,y)=>y[1]-x[1])[0];
+    const unlikelyAgents = c.agents.filter(a => a.decision === "Unlikely / no");
+    const unlikelyGapCounts={}; unlikelyAgents.forEach(a=>{ if(a.gap!=="No significant gap identified") unlikelyGapCounts[a.gap]=(unlikelyGapCounts[a.gap]||0)+1; });
+    const topGapUnlikelyEntry=Object.entries(unlikelyGapCounts).sort((x,y)=>y[1]-x[1])[0];
+    const ages=c.agents.map(a=>a.age);
+    return { persona:c.persona, group:c.group, n, likelyRate:likely/n, qualifiedRate:qualified/n, avgScore,
+      topGap: topGapEntry?topGapEntry[0]:"No significant gap identified",
+      topGapUnlikely: topGapUnlikelyEntry ? topGapUnlikelyEntry[0] : (unlikelyAgents.length===0 ? "Strong performer — almost no 'unlikely' agents" : "No dominant blocker among non-converters"),
+      unlikelyCount: unlikelyAgents.length,
+      ageMin:Math.min(...ages), ageMax:Math.max(...ages) };
+  }).sort((a,b)=>b.likelyRate-a.likelyRate);
+}
+
+/* ================= STAGE 1 ================= */
+$("run-stage1-btn").addEventListener("click", async () => {
+  if(S.candidates.length===0){ $("stage1-status").textContent="Discover candidates first."; return; }
+  const P = collectParams(); const pools = computeGroupPools(P); const maxAgents = parseInt($("in-maxagents").value);
+  const groupShareSums={}; S.candidates.forEach(p => { groupShareSums[p.group]=(groupShareSums[p.group]||0)+p.shareOfGroup; });
+  const tapOf = p => (pools[p.group]||0) * (groupShareSums[p.group]>0 ? p.shareOfGroup/groupShareSums[p.group] : 1/S.candidates.filter(x=>x.group===p.group).length);
+
+  let jobs=[];
+  S.candidates.forEach(p => {
+    const tap = tapOf(p); const rate = adaptiveRate(tap); let n = Math.max(3, Math.round(tap*rate));
+    for(let i=0;i<n;i++) jobs.push({ persona:p, P });
+  });
+  // shuffle for a nicer interleaved live feed
+  for(let i=jobs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [jobs[i],jobs[j]]=[jobs[j],jobs[i]]; }
+  if(jobs.length > maxAgents){ const keep = maxAgents/jobs.length; jobs = jobs.filter(()=>Math.random()<keep); }
+
+  $("stage1-status").innerHTML = '<span class="loader"></span> running…';
+  $("run-stage1-btn").disabled = true;
+  const results = await liveRun(jobs, "Stage 1 — Coarse Screen (live)");
+  $("run-stage1-btn").disabled = false;
+  S.stage1Agents = results;
+  S.stage1Ranked = aggregateByPersona(results);
+  S.stage1Page = 1;
+  $("stage1-status").textContent = S.cancelRun ? `Stopped early — ${results.length.toLocaleString()} agents.` : `Done — ${results.length.toLocaleString()} agents across ${S.stage1Ranked.length} personas.`;
+  renderStage1Table();
+  updateStage1Preview();
+  $("stage1-results").classList.remove("hidden");
+  $("stage1-results").scrollIntoView({behavior:"smooth"});
+});
+
+const STAGE1_PER_PAGE = 15;
+function renderStage1Table(){
+  const head = `<thead><tr><th>#</th><th>Persona</th><th>Group</th><th>n</th><th>Likely</th><th>Qualified</th><th>Avg score</th><th>Top blocker</th></tr></thead>`;
+  S.stage1Page = renderPager("stage1-pager", S.stage1Page, S.stage1Ranked.length, STAGE1_PER_PAGE, (p) => { S.stage1Page=p; renderStage1Table(); });
+  const pageItems = S.stage1Ranked.slice((S.stage1Page-1)*STAGE1_PER_PAGE, S.stage1Page*STAGE1_PER_PAGE);
+  const startIdx = (S.stage1Page-1)*STAGE1_PER_PAGE;
+  $("stage1-rank-table").innerHTML = head + "<tbody>" + pageItems.map((c,i) =>
+    `<tr><td>${startIdx+i+1}</td><td>${c.persona}</td><td>${c.group}</td><td>${c.n}</td><td>${Math.round(c.likelyRate*100)}%</td><td>${Math.round(c.qualifiedRate*100)}%</td><td>${c.avgScore.toFixed(2)}</td><td>${c.topGap}</td></tr>`
+  ).join("") + "</tbody>";
+}
+
+function stratifiedTopN(ranked, n){
+  const byGroup = {};
+  ranked.forEach(r => { (byGroup[r.group]=byGroup[r.group]||[]).push(r); });
+  let out = [];
+  Object.values(byGroup).forEach(list => { out = out.concat(list.slice(0, n)); });
+  return out.sort((a,b) => b.likelyRate - a.likelyRate);
+}
+function updateStage1Preview(){
+  if(!S.stage1Ranked || S.stage1Ranked.length===0){ $("stage1-topn-preview").textContent=""; return; }
+  const n = parseInt($("in-stage1-topn").value) || 2;
+  const groups = new Set(S.stage1Ranked.map(r=>r.group));
+  const advancing = stratifiedTopN(S.stage1Ranked, n);
+  $("stage1-topn-preview").textContent = `= up to ${n} × ${groups.size} groups = ${advancing.length} personas advancing (every active group represented)`;
+}
+$("in-stage1-topn")?.addEventListener("input", updateStage1Preview);
+
+$("advance-stage2-btn").addEventListener("click", () => {
+  const n = Math.max(1, parseInt($("in-stage1-topn").value) || 2);
+  $("in-stage1-topn").value = n;
+  const advancing = stratifiedTopN(S.stage1Ranked, n);
+  S.stage1Survivors = advancing.map(r => S.candidates.find(c => c.name === r.persona)).filter(Boolean);
+  showStep("stage2");
+});
+
+/* ================= STAGE 2 ================= */
+$("run-stage2-btn").addEventListener("click", async () => {
+  if(S.stage1Survivors.length===0){ $("stage2-status").textContent="Advance personas from Stage 1 first."; return; }
+  const P = collectParams(); const n = parseInt($("in-stage2-n").value) || 200;
+  let jobs=[]; S.stage1Survivors.forEach(p => { for(let i=0;i<n;i++) jobs.push({ persona:p, P }); });
+  for(let i=jobs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [jobs[i],jobs[j]]=[jobs[j],jobs[i]]; }
+
+  $("stage2-status").innerHTML = '<span class="loader"></span> running…';
+  $("run-stage2-btn").disabled = true;
+  const results = await liveRun(jobs, "Stage 2 — Confirmation (live)");
+  $("run-stage2-btn").disabled = false;
+  S.stage2Agents = results;
+  S.stage2Ranked = aggregateByPersona(results);
+  $("stage2-status").textContent = S.cancelRun ? `Stopped early — ${results.length.toLocaleString()} agents.` : `Done — ${results.length.toLocaleString()} agents across ${S.stage2Ranked.length} personas.`;
+  $("in-final-k").value = 2;
+  renderStage2Table();
+  $("stage2-results").classList.remove("hidden");
+  $("stage2-results").scrollIntoView({behavior:"smooth"});
+});
+function renderStage2Table(){
+  $("stage2-rank-table").innerHTML = `<thead><tr><th>#</th><th>Persona</th><th>Group</th><th>n</th><th>Likely</th><th>Qualified</th><th>Avg score</th><th>Top blocker</th></tr></thead>
+    <tbody>${S.stage2Ranked.map((c,i)=>`<tr><td>${i+1}</td><td>${c.persona}</td><td>${c.group}</td><td>${c.n}</td><td>${Math.round(c.likelyRate*100)}%</td><td>${Math.round(c.qualifiedRate*100)}%</td><td>${c.avgScore.toFixed(2)}</td><td>${c.topGap}</td></tr>`).join("")}</tbody>`;
+}
+
+/* ================= HUMANIZATION ================= */
+const MALE_NAMES=["Ravi","Arjun","Vikram","Sanjay","Karthik","Rohan","Aman","Suresh","Anand","Rahul","Vivek","Manoj"];
+const FEMALE_NAMES=["Suman","Priya","Anjali","Lakshmi","Sneha","Meera","Divya","Geeta","Naina","Riya","Pooja","Kavita"];
+const SURNAMES=["Reddy","Iyer","Nair","Mehta","Rao","Kulkarni","Iyengar","Shah","Verma","Menon","Chandra","Pillai"];
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+function humanize(persona){
+  const h = hashStr(persona.persona || persona.name);
+  const surname = SURNAMES[h % SURNAMES.length];
+  const note = (persona.householdNote||"").toLowerCase();
+  const isHousehold = persona.group==="Residential" || (persona.group==="Investor" && /couple|family|2 adults/.test(note));
+  if(isHousehold && !/1 adult|single/.test(note)){
+    const m = MALE_NAMES[(h>>2)%MALE_NAMES.length], f = FEMALE_NAMES[(h>>5)%FEMALE_NAMES.length];
+    return `${m} &amp; ${f} ${surname}`;
+  }
+  const pool = (h%2===0) ? MALE_NAMES : FEMALE_NAMES;
+  return `${pool[(h>>2)%pool.length]} ${surname}`;
+}
+
+$("confirm-final-btn").addEventListener("click", () => {
+  const k = Math.max(1, parseInt($("in-final-k").value) || 2);
+  const finalRanked = stratifiedTopN(S.stage2Ranked, k);
+  const finalNames = new Set(finalRanked.map(r=>r.persona));
+  S.finalCutLosers = S.stage2Ranked.filter(r => !finalNames.has(r.persona));
+  S.finalPersonas = finalRanked.map(r => {
+    const def = S.stage1Survivors.find(c => c.name === r.persona) || {};
+    const merged = Object.assign({}, r, { householdNote: def.householdNote||"", dimensions: def.dimensions||[],
+      financialBasis: def.financialBasis||"none", financialLow: def.financialLow||0, financialHigh: def.financialHigh||0 });
+    merged.humanName = humanize(merged);
+    return merged;
+  });
+  renderFinalResults();
+  showStep("results");
+});
+
+/* ================= FINAL RESULTS ================= */
+let charts={};
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function renderFinalResults(){
+  const finalAgents = S.stage2Agents.filter(a => S.finalPersonas.some(p => p.persona === a.persona));
+  const total = finalAgents.length;
+  const qualified = finalAgents.filter(a=>a.qualified==="Yes").length;
+  const engaged = finalAgents.filter(a=>a.engaged==="Yes").length;
+  const likely = finalAgents.filter(a=>a.likely==="Yes").length;
+  $("metric-grid").innerHTML = `
+    <div class="metric"><div class="mlabel">Final agents (Stage 2)</div><div class="mvalue">${total.toLocaleString()}</div></div>
+    <div class="metric"><div class="mlabel">Qualified</div><div class="mvalue">${qualified.toLocaleString()} <span style="font-size:12px;color:var(--slate)">${Math.round(100*qualified/total)}%</span></div></div>
+    <div class="metric"><div class="mlabel">Engaged</div><div class="mvalue">${engaged.toLocaleString()} <span style="font-size:12px;color:var(--slate)">${Math.round(100*engaged/total)}%</span></div></div>
+    <div class="metric"><div class="mlabel">Likely</div><div class="mvalue">${likely.toLocaleString()} <span style="font-size:12px;color:var(--slate)">${Math.round(100*likely/total)}%</span></div></div>`;
+
+  if(S.mapsKey && S.geocode){
+    try{ renderMap(new google.maps.LatLng(S.geocode.lat, S.geocode.lng), parseFloat($("in-radius").value)*1000); }
+    catch(e){ $("map").innerHTML = '<div style="padding:20px;color:var(--slate);font-size:12.5px;">Map unavailable: '+e.message+'</div>'; }
+  } else { $("map").innerHTML = '<div style="padding:20px;color:var(--slate);font-size:12.5px;">No Maps key provided.</div>'; }
+
+  const labels = S.finalPersonas.map(p=>p.persona);
+  destroyChart("scoreChart");
+  charts.scoreChart = new Chart($("scoreChart"), { type:"bar", data:{ labels, datasets:[{label:"Avg score", data:S.finalPersonas.map(p=>p.avgScore), backgroundColor:"#7F77DD"}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,max:10}, x:{ticks:{autoSkip:false,maxRotation:60,font:{size:9}}} } } });
+
+  const gapCounts={}; finalAgents.filter(a=>a.gap!=="No significant gap identified").forEach(a=>{ gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
+  const topGaps = Object.entries(gapCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  destroyChart("gapChart");
+  charts.gapChart = new Chart($("gapChart"), { type:"bar", data:{ labels:topGaps.map(g=>g[0]), datasets:[{label:"Times flagged", data:topGaps.map(g=>g[1]), backgroundColor:"#C9A227"}] },
+    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}} } });
+
+  // likely-to-invest desires vs not-likely-to-invest gaps, split by each persona's own likelyRate
+  const likelyBucket = S.finalPersonas.filter(p => p.likelyRate >= 0.5).sort((a,b)=>b.likelyRate-a.likelyRate);
+  const unlikelyBucket = S.finalPersonas.filter(p => p.likelyRate < 0.5).sort((a,b)=>a.likelyRate-b.likelyRate);
+  $("likely-desires-cards").innerHTML = likelyBucket.length ? desireCardsHtml(likelyBucket) : '<div class="empty-state">No final persona currently has a majority-likely conversion rate.</div>';
+  $("unlikely-gaps-cards").innerHTML = unlikelyBucket.length ? gapCardsHtml(unlikelyBucket) : '<div class="empty-state">Every final persona currently has a majority-likely conversion rate &mdash; nobody fell into the "not likely" bucket.</div>';
+
+  // segmented output
+  const byGroup = {}; S.finalPersonas.forEach(p => { (byGroup[p.group]=byGroup[p.group]||[]).push(p); });
+  let segHtml = "";
+  const order = ["Residential","Investor","Office Tenant","Hospitality","Retail Tenant"];
+  order.filter(g => g !== "Investor" && byGroup[g]).forEach(g => {
+    segHtml += `<div class="group-section"><h3>${g}</h3>${personaCardsHtml(byGroup[g])}`;
+    if(g === "Residential" && byGroup["Investor"]){
+      segHtml += `<div class="nested-note">NRI investor track (same residential product, evaluated remotely)</div>${personaCardsHtml(byGroup["Investor"])}`;
+    }
+    segHtml += `</div>`;
+  });
+  $("segmented-output").innerHTML = segHtml;
+  $("combined-cards").innerHTML = personaCardsHtml(S.finalPersonas, true);
+
+  $("assumption-list").innerHTML = `
+    <li><b>Stage 0 candidates:</b> ${S.candidates.length} discovered, catchment-only prompt (no project pricing mentioned).</li>
+    <li><b>Stage 1:</b> ${S.stage1Agents.length.toLocaleString()} agents, adaptive sampling by pool size, ranked by Likely rate.</li>
+    <li><b>Stage 1 &rarr; Stage 2:</b> top ${S.stage1Survivors.length} advanced, ${parseInt($("in-stage2-n").value)} agents each (${S.stage2Agents.length.toLocaleString()} total).</li>
+    <li><b>Final cut:</b> ${S.finalPersonas.length} personas confirmed after Stage 2 re-ranking.</li>`;
+  renderNotMadeCut();
+  S.dataPage = 1;
+  renderDataTable(finalAgents);
+}
+const CUT_PER_PAGE = 10;
+function renderNotMadeCut(){
+  const survivorNames = new Set(S.stage1Survivors.map(c=>c.name));
+  const stage1Losers = S.stage1Ranked.filter(r => !survivorNames.has(r.persona)).map(r => Object.assign({}, r, { eliminatedAt:"Stage 1" }));
+  const finalLosers = (S.finalCutLosers||[]).map(r => Object.assign({}, r, { eliminatedAt:"Pruned after Stage 2" }));
+  const allLosers = stage1Losers.concat(finalLosers);
+  if(allLosers.length === 0){ $("not-made-cut-container").innerHTML = '<div class="empty-state">Every candidate either advanced, or none have been run yet.</div>'; $("not-made-cut-pager").innerHTML=""; return; }
+  S.cutPage = renderPager("not-made-cut-pager", S.cutPage, allLosers.length, CUT_PER_PAGE, (p) => { S.cutPage=p; renderNotMadeCut(); });
+  const pageItems = allLosers.slice((S.cutPage-1)*CUT_PER_PAGE, S.cutPage*CUT_PER_PAGE);
+  $("not-made-cut-container").innerHTML = pageItems.map(c => `
+    <div class="cut-card"><span class="cut-tag">${c.eliminatedAt}</span><br><b>${c.persona}</b> (${c.group}) &mdash; Likely ${Math.round(c.likelyRate*100)}%, avg score ${c.avgScore.toFixed(1)}. Among non-converters: ${c.topGapUnlikely||c.topGap}</div>`).join("");
+}
+function financialBracketLabel(p){
+  const fb = p.financialBasis;
+  if(fb==="income_emi") return `Income basis: Rs${p.financialLow}&ndash;${p.financialHigh} Cr/year`;
+  if(fb==="capital_ratio") return `Capital basis: Rs${p.financialLow}&ndash;${p.financialHigh} Cr available`;
+  if(fb==="rent_ratio") return `Rent basis: Rs${p.financialLow}&ndash;${p.financialHigh}/sqft/month max acceptable`;
+  if(fb==="nightly_budget_ratio") return `Travel budget basis: Rs${p.financialLow.toLocaleString()}&ndash;${p.financialHigh.toLocaleString()}/night`;
+  return null;
+}
+function desireCardsHtml(list){
+  return `<div class="persona-grid">` + list.map((p,i) => {
+    const desires = (p.dimensions||[]).map(d => `<li>${d.desireText}</li>`).join("");
+    const bracket = financialBracketLabel(p);
+    const ctx = S.productContext[p.group];
+    return `
+    <div class="pcard2">
+      <div class="rank">${Math.round(p.likelyRate*100)}% likely</div>
+      <h3>${p.humanName}</h3>
+      <div class="role">${p.persona}${p.householdNote? " &middot; "+p.householdNote : ""} &middot; ${p.group}</div>
+      ${bracket ? `<div class="stat-line"><span>${bracket}</span></div>` : ""}
+      ${ctx ? `<div class="narrative" style="margin-top:8px;">${ctx}</div>` : ""}
+      ${desires ? `<ul class="desire-list">${desires}</ul>` : `<div class="narrative">No specific dimension data carried through for this persona.</div>`}
+    </div>`;
+  }).join("") + `</div>`;
+}
+function gapCardsHtml(list){
+  return `<div class="persona-grid">` + list.map((p,i) => {
+    const bracket = financialBracketLabel(p);
+    return `
+    <div class="pcard2" style="border-top-color:var(--bad);">
+      <div class="rank" style="background:var(--bad);">${Math.round(p.likelyRate*100)}% likely</div>
+      <h3>${p.humanName}</h3>
+      <div class="role">${p.persona}${p.householdNote? " &middot; "+p.householdNote : ""} &middot; ${p.group}</div>
+      ${bracket ? `<div class="stat-line"><span>${bracket}</span></div>` : ""}
+      <div class="stat-line"><span>Non-converters in Stage 2 sample</span><b>${p.unlikelyCount||0} of ${p.n}</b></div>
+      <div class="blocker">${p.topGapUnlikely||p.topGap}</div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+function personaCardsHtml(list){
+  return `<div class="persona-grid">` + list.map((p,i) => {
+    const desires = (p.dimensions||[]).map(d => `<li>${d.desireText}</li>`).join("");
+    return `
+    <div class="pcard2">
+      <div class="rank">#${i+1}</div>
+      <h3>${p.humanName}</h3>
+      <div class="role">${p.persona}${p.householdNote? " &middot; "+p.householdNote : ""}</div>
+      <div class="stat-line"><span>Likely to convert</span><b>${Math.round(p.likelyRate*100)}%</b></div>
+      <div class="stat-line"><span>Qualified</span><b>${Math.round(p.qualifiedRate*100)}%</b></div>
+      <div class="stat-line"><span>Avg experience score</span><b>${p.avgScore.toFixed(1)}/10</b></div>
+      <div class="stat-line"><span>Stage 2 sample</span><b>${p.n}</b></div>
+      ${desires ? `<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);margin-top:10px;">What they're hoping to experience</div><ul class="desire-list">${desires}</ul>` : ""}
+      <div class="blocker">Among non-converters (${p.unlikelyCount||0} of ${p.n}): ${p.topGapUnlikely||p.topGap}</div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+const DATA_PER_PAGE = 25;
+function renderDataTable(agents){
+  const cols=["id","persona","group","age","ratio","catchment","score","decision","gap"];
+  if(agents.length === 0){ $("data-table").innerHTML = ""; $("data-table-pager").innerHTML = ""; return; }
+  S.dataPage = renderPager("data-table-pager", S.dataPage, agents.length, DATA_PER_PAGE, (p) => { S.dataPage=p; renderDataTable(agents); });
+  const pageItems = agents.slice((S.dataPage-1)*DATA_PER_PAGE, S.dataPage*DATA_PER_PAGE);
+  $("data-table").innerHTML = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead>
+    <tbody>${pageItems.map(a => "<tr>" + cols.map(c=>`<td>${a[c]===null?"—":a[c]}</td>`).join("") + "</tr>").join("")}</tbody>`;
+}
+
+/* ================= EXPORT / SAVE ================= */
+function downloadBlob(content, filename, type){ const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url); }
+$("export-csv-btn").addEventListener("click", () => {
+  const agents = S.stage2Agents.filter(a => S.finalPersonas.some(p=>p.persona===a.persona));
+  if(!agents.length) return;
+  const cols = Object.keys(agents[0]);
+  const lines=[cols.join(",")].concat(agents.map(a=>cols.map(c=>`"${String(a[c]).replace(/"/g,'""')}"`).join(",")));
+  downloadBlob(lines.join("\n"), "final_persona_agents.csv", "text/csv");
+});
+$("export-json-btn").addEventListener("click", () => {
+  downloadBlob(JSON.stringify({ candidates:S.candidates, stage1Ranked:S.stage1Ranked, stage2Ranked:S.stage2Ranked, finalPersonas:S.finalPersonas }, null, 2), "catchment_simulation_full.json", "application/json");
+});
+$("save-btn").addEventListener("click", async () => {
+  $("save-status").textContent = "Saving…";
+  try{
+    if(window.storage){ await window.storage.set("catchment_sim_v3", JSON.stringify({ candidates:S.candidates, stage1Survivors:S.stage1Survivors, stage2Ranked:S.stage2Ranked, finalPersonas:S.finalPersonas })); $("save-status").textContent="Saved."; }
+    else { downloadBlob(JSON.stringify({candidates:S.candidates, finalPersonas:S.finalPersonas}), "catchment_sim_backup.json", "application/json"); $("save-status").textContent="Storage unavailable — downloaded backup."; }
+  } catch(err){ $("save-status").textContent="Save failed: "+err.message; }
+});
+$("load-btn").addEventListener("click", async () => {
+  $("save-status").textContent = "Loading…";
+  try{
+    if(window.storage){
+      const res = await window.storage.get("catchment_sim_v3");
+      if(res && res.value){ const data=JSON.parse(res.value); Object.assign(S, data); $("save-status").textContent="Loaded."; }
+      else $("save-status").textContent="No saved session found.";
+    } else $("save-status").textContent="Storage unavailable.";
+  } catch(err){ $("save-status").textContent="Load failed: "+err.message; }
+});
+
+})();
+</script>
+</body>
+</html>
