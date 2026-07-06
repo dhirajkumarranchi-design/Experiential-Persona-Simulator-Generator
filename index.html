@@ -39,6 +39,36 @@ button:hover{opacity:0.88;} button:disabled{opacity:0.45; cursor:not-allowed;}
 .status-ok{background:#DCEADD; color:#1D6B4E;} .status-fail{background:#F4DCD8; color:#8C2F22;} .status-pending{background:var(--paper-2); color:var(--slate);}
 .detect-row{display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;}
 .detect-row select{flex:0 0 auto; width:auto; padding:6px 8px; font-size:12.5px;}
+/* ---- INTRO PAGE ---- */
+.intro-page{background:var(--navy-2); border-radius:16px; overflow:hidden; margin-bottom:18px; position:relative;}
+.intro-hero{position:relative; height:360px; overflow:hidden;}
+#intro-canvas{display:block; width:100%; height:360px;}
+.intro-overlay{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; pointer-events:none; text-align:center; padding:0 40px;}
+.intro-title{font-family:'Lora',serif; font-size:32px; font-weight:600; color:#F4F0E6; line-height:1.2; margin-bottom:10px; text-shadow:0 2px 20px rgba(0,0,0,.5);}
+.intro-tagline{font-size:14px; color:rgba(244,240,230,.65); max-width:520px; line-height:1.65;}
+.intro-body{padding:28px 36px 32px;}
+.intro-body .about-block{display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:28px;}
+.intro-body .about-col h3{font-family:'Lora',serif; font-size:15px; color:#F4F0E6; margin:0 0 8px;}
+.intro-body .about-col p{font-size:12.5px; color:rgba(244,240,230,.6); line-height:1.7; margin:0;}
+.intro-body .about-col .highlight{color:var(--brass); font-weight:500;}
+/* collapsible keys panel */
+.keys-toggle{display:flex; align-items:center; gap:10px; cursor:pointer; padding:12px 18px; background:rgba(255,255,255,.04); border-radius:10px; border:1px solid rgba(255,255,255,.08); user-select:none; transition:background .15s;}
+.keys-toggle:hover{background:rgba(255,255,255,.07);}
+.keys-toggle .kt-label{font-size:13px; color:#F4F0E6; font-weight:500; flex:1;}
+.keys-toggle .kt-badges{display:flex; gap:6px;}
+.keys-toggle .kt-arr{color:rgba(244,240,230,.4); font-size:11px; transition:transform .2s;}
+.keys-toggle.open .kt-arr{transform:rotate(180deg);}
+.keys-panel{display:none; margin-top:12px; padding:18px; background:rgba(0,0,0,.25); border-radius:10px; border:1px solid rgba(255,255,255,.07);}
+.keys-panel.open{display:block;}
+.keys-panel .field label{color:rgba(244,240,230,.6); font-size:11.5px;}
+.keys-panel .field input, .keys-panel .field select{background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.12); color:#F4F0E6;}
+.keys-panel .field input::placeholder{color:rgba(244,240,230,.3);}
+.keys-panel .field input:focus, .keys-panel .field select:focus{border-color:var(--brass); outline:none;}
+.keys-panel .field .micro{color:rgba(244,240,230,.35);}
+.keys-panel select option{background:var(--navy); color:#F4F0E6;}
+.keys-panel .disclaimer{background:rgba(201,113,74,.15); border-color:rgba(201,113,74,.35); color:rgba(201,113,74,.9);}
+.intro-cta{display:flex; justify-content:flex-end; margin-top:22px;}
+/* setup redesign */
 .summary-strip{display:flex; align-items:center; justify-content:space-between; background:var(--navy); color:#fff; padding:14px 20px; border-radius:10px; margin-bottom:18px; font-size:13px;}
 .summary-strip span.label{color:var(--brass); font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; margin-right:10px;}
 .hidden{display:none !important;}
@@ -114,6 +144,13 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
 .pcard2 .desire-list li{margin-bottom:3px;}
 .cut-card{background:var(--paper-2); border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:12px; border-left:3px solid var(--bad);}
 .cut-card .cut-tag{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--bad); font-weight:500;}
+.unit-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:10px;}
+.unit-table th{font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--slate); font-weight:500; padding:6px 8px; border-bottom:1px solid var(--line); text-align:left;}
+.unit-table td{padding:5px 4px; border-bottom:1px solid var(--line);}
+.unit-table td input{width:100%; padding:6px 7px; border:1px solid var(--line); border-radius:5px; font-size:12.5px; background:var(--paper);}
+.unit-table td input:focus{outline:none; border-color:var(--brass);}
+.unit-table .del-btn{background:none; border:none; color:var(--bad); cursor:pointer; font-size:14px; padding:0 6px;}
+.unit-row-add{font-size:12px; color:var(--teal); cursor:pointer; text-decoration:underline; display:inline-block; margin-bottom:14px;}
 .swarm-wrap{background:#0C1224; border-radius:10px; padding:10px; margin-bottom:14px; position:relative;}
 #swarm-map{width:100%; height:380px; border-radius:6px; display:none;}
 #swarm-overlay-canvas{position:absolute; top:10px; left:10px; width:calc(100% - 20px); height:380px; border-radius:6px; display:none; pointer-events:auto;}
@@ -128,23 +165,92 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
 <div class="app">
 
   <div class="top-bar">
-    <div>
-      <h1>Catchment persona simulator</h1>
-      <p class="subtitle">Discover who actually exists in a catchment, screen them against a project, and confirm the winners with a bigger sample.</p>
-    </div>
-    <button class="btn-ghost" id="reset-btn">Reset everything</button>
+    <div style="opacity:0.7;font-size:12px;color:var(--slate);">Catchment Persona Simulator</div>
+    <button class="btn-ghost" id="reset-btn" style="font-size:12px;">Reset</button>
   </div>
   <div class="step-indicator" id="step-indicator"></div>
 
   <div id="setup-summary" class="summary-strip hidden">
     <div><span class="label">Configured</span><span id="summary-text">—</span></div>
-    <button class="btn-ghost" id="edit-setup-btn">Edit setup</button>
+    <button class="btn-ghost" id="edit-setup-btn" style="color:#fff;border-color:rgba(255,255,255,0.35);">Edit setup</button>
   </div>
 
-  <!-- ============ STEP 0: DEVELOPMENT TYPE ============ -->
-  <div id="devtype-section" class="card">
-    <h2>0. Development type</h2>
-    <p class="hint">This determines which parameters, catchment pools, and persona groups appear later.</p>
+  <!-- ============ PAGE 1: INTRO + API KEYS ============ -->
+  <div id="intro-section">
+    <div class="intro-page">
+      <div class="intro-hero">
+        <canvas id="intro-canvas"></canvas>
+        <div class="intro-overlay">
+          <div class="intro-title">Who is your building actually for?</div>
+          <div class="intro-tagline">A structured simulation that discovers real buyer and tenant archetypes from your catchment, screens them against your project, and names what stands between you and conversion — before design freezes.</div>
+        </div>
+      </div>
+
+      <div class="intro-body">
+        <div class="about-block">
+          <div class="about-col">
+            <h3>The problem with conventional demand analysis</h3>
+            <p>Most real estate demand work begins with the product — a tower, a floor plate, a ticket price — and works backwards to justify it. The result is a market study written to confirm a decision already made, not challenge it. <span class="highlight">This tool inverts that logic.</span></p>
+          </div>
+          <div class="about-col">
+            <h3>Start from the catchment, not the product</h3>
+            <p>Before a single project parameter enters the simulation, this tool maps who genuinely exists within your catchment radius — their household structures, financial realities, and the experiences they are hoping to find. <span class="highlight">The project enters only when the people are already in the room.</span></p>
+          </div>
+          <div class="about-col">
+            <h3>A two-stage stress test, not a sales forecast</h3>
+            <p>Stage 1 runs hundreds of candidate personas through a coarse screen at realistic sample sizes. Stage 2 confirms the survivors at 200 agents each. What emerges is not a projection — it is <span class="highlight">a tested hypothesis</span> about which archetypes your product can genuinely serve.</p>
+          </div>
+          <div class="about-col">
+            <h3>Honest about what it knows and doesn't</h3>
+            <p>Every number carries a source tag: User input, AI estimated, Google Places, or Reasoned default. Affordability math is real EMI arithmetic. Experience gaps are named in plain language. <span class="highlight">Nothing is laundered into false precision.</span></p>
+          </div>
+        </div>
+
+        <!-- Collapsible API keys -->
+        <div class="keys-toggle" id="keys-toggle">
+          <div class="kt-label">API keys &amp; AI model</div>
+          <div class="kt-badges">
+            <span class="status-badge status-pending" id="intro-maps-badge" style="font-size:10.5px;padding:2px 8px;">Maps: not set</span>
+            <span class="status-badge status-pending" id="intro-ai-badge" style="font-size:10.5px;padding:2px 8px;">AI: not set</span>
+          </div>
+          <span class="kt-arr">&#9660;</span>
+        </div>
+        <div class="keys-panel" id="keys-panel">
+          <p style="font-size:12px;color:rgba(244,240,230,.5);margin:0 0 14px;">Keys are used only in your browser — sent directly to Google and your chosen AI provider. Nothing is stored on any server.</p>
+          <div class="row">
+            <div class="field"><label>Google Maps / Places API key</label><input id="in-mapskey" type="password" placeholder="AIza..."></div>
+            <div class="field">
+              <label>AI engine API key</label>
+              <input id="in-aikey" type="password" placeholder="Paste Gemini, OpenAI, or Anthropic key">
+              <div class="detect-row">
+                <span class="micro" id="detect-label">No key entered yet</span>
+                <select id="provider-select"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Model</label><select id="model-select"></select></div>
+            <div class="field" id="model-custom-wrap" style="display:none;"><label>Custom model name</label><input id="model-custom" placeholder="e.g. gemini-2.5-flash-002"></div>
+          </div>
+          <div id="anthropic-warning" class="disclaimer hidden">Anthropic's API generally blocks direct calls from a browser (no CORS). Gemini and OpenAI both work directly.</div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn-primary" id="confirm-setup-btn">Test connection</button>
+            <span id="maps-status" class="status-badge status-pending">Maps: not tested</span>
+            <span id="ai-status" class="status-badge status-pending">AI: not tested</span>
+          </div>
+        </div>
+
+        <div class="intro-cta">
+          <button class="btn-primary" id="intro-start-btn" style="font-size:14px;padding:13px 28px;">Start a new simulation &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PAGE 2: SETUP (type + project + params) ============ -->
+  <div id="setup-section" class="card hidden">
+    <h2>1. Development type</h2>
+    <p class="hint">Select what you are building. This determines which parameters, catchment pools, and persona groups appear below.</p>
     <div class="devtype-grid">
       <div class="devtype-opt" data-type="residential">Residential</div>
       <div class="devtype-opt" data-type="office">Office / Commercial</div>
@@ -166,53 +272,25 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
     <div class="subgroup-section" id="office-subopts">
       <label><input type="checkbox" id="chk-gcc"> Position office specifically for Global Capability Centers (GCC)</label>
     </div>
-    <div class="btn-row" style="margin-top:16px;">
-      <button class="btn-primary" id="devtype-continue-btn">Continue to setup &rarr;</button>
-    </div>
-  </div>
 
-  <!-- ============ SETUP ============ -->
-  <div id="setup-section" class="card hidden">
-    <h2>1. Project &amp; catchment</h2>
+    <h2 style="margin-top:28px;">2. Project &amp; catchment</h2>
     <div class="row">
-      <div class="field"><label>Project name</label><input id="in-name" value="Premium Mixed-Use Development"></div>
-      <div class="field"><label>Project address</label><input id="in-address" value="Gachibowli, Hyderabad, Telangana, India" autocomplete="off"><div class="micro" id="autocomplete-hint">Paste a Maps key below to enable address autocomplete.</div></div>
+      <div class="field"><label>Project name</label><input id="in-name" value="" placeholder="e.g. The Grand Residences, Sector 5 Tower, etc."></div>
+      <div class="field"><label>Project address</label><input id="in-address" value="" autocomplete="off" placeholder="Start typing or paste a full address — Maps autocomplete activates once your key is confirmed"><div class="micro" id="autocomplete-hint">Paste a Maps key on page 1 to enable autocomplete.</div></div>
     </div>
     <div class="row row3">
-      <div class="field"><label>Catchment radius (km)</label><input id="in-radius" type="number" value="5" min="1" max="50"></div>
-      <div class="field"><label>Max total agents per stage (performance cap)</label><input id="in-maxagents" type="number" value="15000" min="100" max="50000"></div>
+      <div class="field"><label>Catchment radius (km)</label><input id="in-radius" type="number" value="" placeholder="e.g. 5" min="1" max="50"></div>
+      <div class="field"><label>Max total agents per stage (performance cap)</label><input id="in-maxagents" type="number" value="" placeholder="e.g. 15000" min="100" max="50000"></div>
       <div class="field"></div>
     </div>
 
-    <h2 style="margin-top:22px;">2. Project &amp; catchment parameters</h2>
+    <h2 style="margin-top:22px;">3. Project parameters</h2>
     <p class="hint">Only fields relevant to your selected development type appear below.</p>
     <div id="params-fields"></div>
 
-    <h2 style="margin-top:22px;">3. API keys &amp; AI model</h2>
-    <div class="row">
-      <div class="field"><label>Google Maps / Places API key</label><input id="in-mapskey" type="password" placeholder="AIza..."></div>
-      <div class="field">
-        <label>AI engine API key</label>
-        <input id="in-aikey" type="password" placeholder="Paste Gemini, OpenAI, or Anthropic key">
-        <div class="detect-row">
-          <span class="micro" id="detect-label">No key entered yet</span>
-          <select id="provider-select"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="field"><label>Model</label><select id="model-select"></select></div>
-      <div class="field" id="model-custom-wrap" style="display:none;"><label>Custom model name</label><input id="model-custom" placeholder="e.g. gemini-2.5-flash-002"></div>
-    </div>
-    <div id="anthropic-warning" class="disclaimer hidden">Anthropic's API generally blocks direct calls from a browser (no CORS). Gemini and OpenAI both support direct browser calls.</div>
-
-    <div class="btn-row">
-      <button class="btn-primary" id="confirm-setup-btn">Confirm &amp; test setup</button>
-      <span id="maps-status" class="status-badge status-pending">Maps: not tested</span>
-      <span id="ai-status" class="status-badge status-pending">AI: not tested</span>
-    </div>
-    <div class="btn-row" id="continue-row" style="display:none; margin-top:14px;">
-      <button class="btn-secondary" id="continue-btn">Continue to demographic data &rarr;</button>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn-primary" id="devtype-continue-btn">Continue to demographic data &rarr;</button>
+      <span id="continue-row" style="display:none;"><!-- hidden legacy anchor --></span>
     </div>
   </div>
 
@@ -298,9 +376,26 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
     </div>
   </div>
 
+  <!-- ============ PROJECT FEATURES (before Stage 2) ============ -->
+  <div id="features-section" class="card hidden">
+    <h2>8. Project features &amp; amenities <span class="stage-badge">optional &middot; developer-stated</span></h2>
+    <p class="hint">Before Stage 2 runs with larger samples, tell the simulation what this project actually provides. Features you list here will adjust the confidence score for dimensions they directly address. Everything stated here is labeled <b>Developer-stated, unverified</b> in outputs.</p>
+    <div id="features-fields"></div>
+    <div class="btn-row" style="margin-top:14px; flex-wrap:wrap;">
+      <button class="btn-secondary" id="scan-nearby-btn">Scan nearby amenities (Google Places)</button>
+      <button class="btn-secondary" id="apply-features-btn">Apply features to simulation</button>
+      <button class="btn-ghost" id="skip-features-btn">Skip</button>
+      <span id="features-status"></span>
+    </div>
+    <div id="nearby-scan-results" style="margin-top:12px;"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-primary" id="continue-stage2-btn">Continue to Stage 2 &rarr;</button>
+    </div>
+  </div>
+
   <!-- ============ STAGE 2 ============ -->
   <div id="stage2-section" class="card hidden">
-    <h2>8. Stage 2 &mdash; confirmation <span class="stage-badge">larger sample on survivors</span></h2>
+    <h2>9. Stage 2 &mdash; confirmation <span class="stage-badge">larger sample on survivors</span></h2>
     <div class="row row3">
       <div class="field"><label>Agents per persona</label><input id="in-stage2-n" type="number" value="200" min="20" max="2000"></div>
       <div class="field"></div><div class="field"></div>
@@ -346,7 +441,9 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
     <div id="map"></div>
     <div class="metric-grid" id="metric-grid"></div>
     <div class="legend-row" id="funnel-legend"></div>
+    <div style="margin-bottom:6px;"><span style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--navy);">Average experience score by persona</span><span style="font-size:11.5px;color:var(--slate);margin-left:8px;">(1–10 scale · higher = stronger overall experience fit)</span></div>
     <div class="chart-wrap"><canvas id="scoreChart" role="img" aria-label="Average experience score by final persona"></canvas></div>
+    <div style="margin-bottom:6px; margin-top:8px;"><span style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--navy);">Top experience gaps among non-converters</span><span style="font-size:11.5px;color:var(--slate);margin-left:8px;">(% of Unlikely + Maybe agents who flagged this reason · hover for count)</span></div>
     <div class="chart-wrap"><canvas id="gapChart" role="img" aria-label="Top expectation gaps among final personas"></canvas></div>
 
     <div class="group-section">
@@ -362,10 +459,12 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
     </div>
 
     <div id="segmented-output"></div>
-
-    <div class="group-section">
-      <h3>Combined &mdash; all components</h3>
-      <div id="combined-cards" class="persona-grid"></div>
+    <div id="combined-section" class="hidden">
+      <div class="group-section">
+        <h3>Portfolio-level &mdash; all components combined</h3>
+        <p class="hint" style="margin-bottom:10px;">Ranked across all development types. A persona with a high combined score is strong regardless of component &mdash; useful for shared-amenity or positioning decisions.</p>
+        <div id="combined-cards" class="persona-grid"></div>
+      </div>
     </div>
 
     <div class="group-section">
@@ -375,7 +474,10 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
       <div id="not-made-cut-pager"></div>
     </div>
 
-    <h2 style="margin-top:6px;">Assumption ledger</h2>
+    <h2 style="margin-top:6px;">Analytics</h2>
+    <div id="analytics-section"></div>
+
+    <h2 style="margin-top:20px;">Assumption ledger</h2>
     <ul class="assumption-list" id="assumption-list"></ul>
 
     <h2 style="margin-top:20px;">Agent-level data (final Stage 2 set)</h2>
@@ -385,6 +487,7 @@ td input:hover, td input:focus{border-color:var(--line); background:var(--paper)
     <div class="btn-row" style="margin-top:18px;">
       <button class="btn-primary" id="export-csv-btn">Export CSV</button>
       <button class="btn-secondary" id="export-json-btn">Export JSON</button>
+      <button class="btn-secondary" id="export-report-btn">Export PDF report</button>
       <button class="btn-ghost" id="save-btn">Save to this session</button>
       <button class="btn-ghost" id="load-btn">Load saved session</button>
       <span id="save-status" class="micro"></span>
@@ -408,25 +511,35 @@ const S = {
   candidates:[], stage1Agents:[], stage1Ranked:[], stage1Survivors:[],
   stage2Agents:[], stage2Ranked:[], finalPersonas:[], finalCutLosers:[],
   cancelRun:false, lastRunSummary:null, gmap:null, autocomplete:null,
-  currentStep:"devtype", maxStepReached:0, candPage:1, stage1Page:1, cutPage:1, dataPage:1,
+  currentStep:"intro", maxStepReached:0, candPage:1, stage1Page:1, cutPage:1, dataPage:1,
 };
 function $(id){ return document.getElementById(id); }
 function clip(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
 
-const STEP_ORDER = ["devtype","setup","demo","stage0","refine","stage1","stage2","results"];
-const STEP_LABELS = {devtype:"Type", setup:"Setup", demo:"Demographics", stage0:"Discover", refine:"Refine", stage1:"Stage 1", stage2:"Stage 2", results:"Results"};
-const STEP_SECTION = {devtype:"devtype-section", setup:"setup-section", demo:"demo-section", stage0:"stage0-section", refine:"refine-section", stage1:"stage1-section", stage2:"stage2-section", results:"results-section"};
+const STEP_ORDER = ["intro","setup","demo","stage0","refine","stage1","features","stage2","results"];
+const STEP_LABELS = {intro:"Start", setup:"Setup", demo:"Demographics", stage0:"Discover", refine:"Refine", stage1:"Stage 1", features:"Features", stage2:"Stage 2", results:"Results"};
+const STEP_SECTION = {intro:"intro-section", setup:"setup-section", demo:"demo-section", stage0:"stage0-section", refine:"refine-section", stage1:"stage1-section", features:"features-section", stage2:"stage2-section", results:"results-section"};
 function showStep(stepKey){
-  Object.values(STEP_SECTION).forEach(id => $(id).classList.add("hidden"));
-  $(STEP_SECTION[stepKey]).classList.remove("hidden");
+  Object.values(STEP_SECTION).forEach(id => {
+    const el = $(id); if(!el) return;
+    if(id === "intro-section"){ el.style.display = "none"; }
+    else { el.classList.add("hidden"); }
+  });
+  const target = $(STEP_SECTION[stepKey]);
+  if(target){
+    if(stepKey === "intro"){ target.style.display = "block"; }
+    else { target.classList.remove("hidden"); }
+  }
+  // Attach Places Autocomplete only once the address field is actually visible
+  if(stepKey === "setup" && S.mapsKey) attachAutocomplete();
   S.currentStep = stepKey;
   const idx = STEP_ORDER.indexOf(stepKey);
   if(idx > S.maxStepReached) S.maxStepReached = idx;
   renderStepIndicator();
   if(S.maxStepReached >= 1){
-    $("setup-summary").classList.toggle("hidden", stepKey === "devtype" || stepKey === "setup");
+    $("setup-summary").classList.toggle("hidden", stepKey === "intro" || stepKey === "setup");
   }
-  $(STEP_SECTION[stepKey]).scrollIntoView({behavior:"smooth"});
+  if(target) target.scrollIntoView({behavior:"smooth"});
 }
 function renderStepIndicator(){
   const idx = STEP_ORDER.indexOf(S.currentStep);
@@ -440,6 +553,60 @@ function renderStepIndicator(){
   });
 }
 renderStepIndicator();
+/* ---- INTRO CANVAS ANIMATION ---- */
+(function startIntroCanvas(){
+  const canvas = document.getElementById("intro-canvas");
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  function resize(){ canvas.width = canvas.offsetWidth||900; canvas.height = 360; }
+  resize(); window.addEventListener("resize", resize);
+  const COLORS = ["#5BBFA8","#6E8FD9","#E0A05E","#D981A8","#9098A8","#C9A227","#7F77DD","#378ADD"];
+  const LABELS = ["Residential","Office","Hospitality","Retail","Investor","NRI","Commercial","Mixed-use"];
+  const dots = [];
+  for(let i=0;i<80;i++){
+    const angle=Math.random()*Math.PI*2, spawnR=200+Math.random()*220;
+    const destAngle=Math.floor(Math.random()*8)*(Math.PI*2/8)+(Math.random()-0.5)*0.6, destR=60+Math.random()*120;
+    const ci=Math.floor(Math.random()*COLORS.length);
+    dots.push({x:Math.cos(angle)*spawnR,y:Math.sin(angle)*spawnR,tx:Math.cos(destAngle)*destR,ty:Math.sin(destAngle)*destR,
+      color:COLORS[ci],alpha:0,targetAlpha:0.35+Math.random()*0.65,r:2+Math.random()*2.5,speed:0.6+Math.random()*1.8,arrived:false,delay:Math.random()*120,idx:i});
+  }
+  let frame=0;
+  function draw(){
+    frame++;
+    const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2;
+    ctx.clearRect(0,0,w,h);
+    const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(cx,cy));
+    bg.addColorStop(0,"rgba(30,40,65,0.9)"); bg.addColorStop(1,"rgba(12,18,36,0.95)");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+    for(let i=0;i<3;i++){
+      const phase=(frame*0.4+i*60)%180,rr=80+phase*0.9,a=Math.max(0,0.25-phase/180*0.25);
+      ctx.strokeStyle=`rgba(201,162,39,${a})`; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(cx,cy,rr,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,255,255,0.03)"; ctx.lineWidth=1;
+    for(let i=0;i<8;i++){const a=i*Math.PI*2/8; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*260,cy+Math.sin(a)*260); ctx.stroke();}
+    ctx.fillStyle="rgba(201,162,39,0.9)"; ctx.beginPath(); ctx.arc(cx,cy,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="rgba(201,162,39,0.2)"; ctx.beginPath(); ctx.arc(cx,cy,12+Math.sin(frame*0.06)*3,0,Math.PI*2); ctx.fill();
+    dots.forEach(d=>{
+      if(frame<d.delay) return;
+      if(!d.arrived){
+        const dx=d.tx-d.x,dy=d.ty-d.y,dist=Math.hypot(dx,dy);
+        if(dist<d.speed+0.5){d.x=d.tx;d.y=d.ty;d.arrived=true;}
+        else{d.x+=dx/dist*d.speed; d.y+=dy/dist*d.speed;}
+      } else { d.x+=Math.sin(frame*0.02+d.idx)*0.08; d.y+=Math.cos(frame*0.015+d.idx*0.7)*0.08; }
+      if(d.alpha<d.targetAlpha) d.alpha=Math.min(d.targetAlpha,d.alpha+0.025);
+      ctx.globalAlpha=d.alpha; ctx.fillStyle=d.color; ctx.beginPath(); ctx.arc(cx+d.x,cy+d.y,d.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    });
+    LABELS.forEach((lbl,i)=>{
+      const a=i*Math.PI*2/8,lr=155,lx=cx+Math.cos(a)*lr,ly=cy+Math.sin(a)*lr;
+      ctx.font="600 9px 'IBM Plex Sans',sans-serif"; ctx.fillStyle="rgba(255,255,255,0.2)"; ctx.textAlign="center";
+      ctx.fillText(lbl.toUpperCase(),lx,ly);
+    });
+    ctx.textAlign="left";
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
 
 $("reset-btn").addEventListener("click", () => {
   if(confirm("Reset everything and start over? This clears all progress.")) location.reload();
@@ -495,7 +662,9 @@ $("devtype-continue-btn").addEventListener("click", () => {
   S.activeGroups = groups;
   if(S.activeGroups.length === 0){ alert("Select at least one development component."); return; }
   buildParamsFields();
-  showStep("setup");
+  collapseSetup();
+  showStep("demo");
+  runDemoFetch();
 });
 
 /* ================= CONDITIONAL PARAMETER FIELDS ================= */
@@ -504,55 +673,57 @@ function buildParamsFields(){
   let html = "";
   if(g.includes("Residential") || g.includes("Investor")){
     html += `<div class="row row3">
-      <div class="field"><label>Residential ticket price low (Rs Cr)</label><input id="in-res-lo" type="number" value="3.0" step="0.1"></div>
-      <div class="field"><label>Residential ticket price high (Rs Cr)</label><input id="in-res-hi" type="number" value="7.0" step="0.1"></div>
-      <div class="field"><label>Home loan rate (% p.a.)</label><input id="in-loanrate" type="number" value="8.5" step="0.1"></div>
+      <div class="field"><label>Residential ticket price low (Rs Cr)</label><input id="in-res-lo" type="number" value="" placeholder="e.g. 3.0" step="0.1"></div>
+      <div class="field"><label>Residential ticket price high (Rs Cr)</label><input id="in-res-hi" type="number" value="" placeholder="e.g. 7.0" step="0.1"></div>
+      <div class="field"><label>Home loan rate (% p.a.)</label><input id="in-loanrate" type="number" value="" placeholder="e.g. 8.5 (current India avg)" step="0.1"></div>
     </div>
     <div class="row row3">
-      <div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="600000"></div>
-      <div class="field"><label>Senior/affluent fraction able to buy (%)</label><input id="in-affluent" type="number" value="10" step="0.5"></div>
-      ${g.includes("Investor") ? '<div class="field"><label>NRI share of residential buyers (%)</label><input id="in-nri" type="number" value="22" step="0.5"></div>' : '<div class="field"></div>'}
+      <div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="" placeholder="e.g. 600000"></div>
+      <div class="field"><label>Senior/affluent fraction able to buy (%)</label><input id="in-affluent" type="number" value="" placeholder="e.g. 10" step="0.5"></div>
+      ${g.includes("Investor") ? '<div class="field"><label>NRI share of residential buyers (%)</label><input id="in-nri" type="number" value="" placeholder="e.g. 22 (India luxury avg)" step="0.5"></div>' : '<div class="field"></div>'}
     </div>`;
   }
   if(g.includes("Office Tenant")){
     html += `<div class="row row3">
-      <div class="field"><label>Office rent low (Rs/sqft/month)</label><input id="in-office-lo" type="number" value="90"></div>
-      <div class="field"><label>Office rent high (Rs/sqft/month)</label><input id="in-office-hi" type="number" value="150"></div>
-      <div class="field"><label>Firms in catchment (GCC tenant pool)</label><input id="in-firms" type="number" value="1500"></div>
+      <div class="field"><label>Office rent low (Rs/sqft/month)</label><input id="in-office-lo" type="number" value="" placeholder="e.g. 90"></div>
+      <div class="field"><label>Office rent high (Rs/sqft/month)</label><input id="in-office-hi" type="number" value="" placeholder="e.g. 150"></div>
+      <div class="field"><label>Firms in catchment (GCC tenant pool)</label><input id="in-firms" type="number" value="" placeholder="e.g. 1500"></div>
     </div>`;
   }
   if(g.includes("Hospitality")){
     html += `<div class="row row3">
-      <div class="field"><label>Hotel ADR low (Rs/night)</label><input id="in-adr-lo" type="number" value="8000"></div>
-      <div class="field"><label>Hotel ADR high (Rs/night)</label><input id="in-adr-hi" type="number" value="14000"></div>
-      ${(g.includes("Residential")||g.includes("Investor")) ? '<div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="2" step="0.5"></div>' : '<div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="600000"></div><div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="2" step="0.5"></div>'}
+      <div class="field"><label>Hotel ADR low (Rs/night)</label><input id="in-adr-lo" type="number" value="" placeholder="e.g. 8000"></div>
+      <div class="field"><label>Hotel ADR high (Rs/night)</label><input id="in-adr-hi" type="number" value="" placeholder="e.g. 14000"></div>
+      ${(g.includes("Residential")||g.includes("Investor")) ? '<div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="" placeholder="e.g. 2" step="0.5"></div>' : '<div class="field"><label>Catchment workforce (people)</label><input id="in-workforce" type="number" value="" placeholder="e.g. 600000"></div><div class="field"><label>Business traveler pool (% of workforce)</label><input id="in-travelerpct" type="number" value="" placeholder="e.g. 2" step="0.5"></div>'}
     </div>`;
   }
   if(g.includes("Retail Tenant")){
-    html += `<div class="row row3"><div class="field"><label>F&amp;B/Retail expansion decision-makers (count/yr)</label><input id="in-retailcount" type="number" value="400"></div><div class="field"></div><div class="field"></div></div>`;
+    html += `<div class="row row3"><div class="field"><label>F&amp;B/Retail expansion decision-makers (count/yr)</label><input id="in-retailcount" type="number" value="" placeholder="e.g. 400"></div><div class="field"></div><div class="field"></div></div>`;
   }
   $("params-fields").innerHTML = html;
 }
 
+function pv(id, fallback){ const v = parseFloat($( id )?.value); return isNaN(v) ? fallback : v; }
+function iv(id, fallback){ const v = parseInt($( id )?.value); return isNaN(v) ? fallback : v; }
 function collectParams(){
   const g = S.activeGroups;
-  const P = { address: $("in-address").value, radius: parseFloat($("in-radius").value) };
+  const P = { address: $("in-address").value, radius: pv("in-radius", 5) };
   if(g.includes("Residential") || g.includes("Investor")){
-    P.resLo = parseFloat($("in-res-lo").value); P.resHi = parseFloat($("in-res-hi").value);
-    P.loanRate = parseFloat($("in-loanrate").value);
-    P.workforce = parseFloat($("in-workforce").value); P.affluentPct = parseFloat($("in-affluent").value)/100;
-    P.nriPct = g.includes("Investor") ? parseFloat($("in-nri").value)/100 : 0;
+    P.resLo = pv("in-res-lo", 3.0); P.resHi = pv("in-res-hi", 7.0);
+    P.loanRate = pv("in-loanrate", 8.5);
+    P.workforce = pv("in-workforce", 100000); P.affluentPct = pv("in-affluent", 10)/100;
+    P.nriPct = g.includes("Investor") ? pv("in-nri", 20)/100 : 0;
   }
   if(g.includes("Office Tenant")){
-    P.officeLo = parseFloat($("in-office-lo").value); P.officeHi = parseFloat($("in-office-hi").value);
-    P.firms = parseInt($("in-firms").value);
+    P.officeLo = pv("in-office-lo", 70); P.officeHi = pv("in-office-hi", 150);
+    P.firms = iv("in-firms", 500);
   }
   if(g.includes("Hospitality")){
-    P.adrLo = parseFloat($("in-adr-lo").value); P.adrHi = parseFloat($("in-adr-hi").value);
-    P.travelerPct = parseFloat($("in-travelerpct").value)/100;
-    if(P.workforce === undefined) P.workforce = parseFloat($("in-workforce").value);
+    P.adrLo = pv("in-adr-lo", 6000); P.adrHi = pv("in-adr-hi", 15000);
+    P.travelerPct = pv("in-travelerpct", 2)/100;
+    if(P.workforce === undefined) P.workforce = pv("in-workforce", 100000);
   }
-  if(g.includes("Retail Tenant")){ P.retailCount = parseInt($("in-retailcount").value); }
+  if(g.includes("Retail Tenant")){ P.retailCount = iv("in-retailcount", 200); }
   return P;
 }
 function computeGroupPools(P){
@@ -610,29 +781,33 @@ function loadMapsScript(key){
 }
 let autocompleteAttachTimer = null;
 $("in-mapskey").addEventListener("input", function(){
+  // Only pre-load the script so it's ready; do NOT attach autocomplete here —
+  // in-address is hidden on page 1 and attaching to a hidden element injects ! error markers.
   clearTimeout(autocompleteAttachTimer);
   const key = this.value.trim();
   if(key.length < 15) return;
   autocompleteAttachTimer = setTimeout(async () => {
-    try{
-      await loadMapsScript(key);
-      attachAutocomplete();
-      $("autocomplete-hint").textContent = "Autocomplete active — start typing the address above.";
-    } catch(e){ $("autocomplete-hint").textContent = "Could not load Maps script: " + e.message; }
+    try{ await loadMapsScript(key); } catch(e){}
   }, 500);
 });
 function attachAutocomplete(){
   if(S.autocomplete) return;
+  if(!window.google || !window.google.maps || !window.google.maps.places) return;
   const input = $("in-address");
-  S.autocomplete = new google.maps.places.Autocomplete(input, { fields:["geometry","formatted_address","address_components"] });
+  if(!input) return;
+  // Only use Basic fields — address_components is a Details field requiring billing
+  // and its absence does not affect autocomplete. Country comes from the geocoder.
+  S.autocomplete = new google.maps.places.Autocomplete(input, { fields:["geometry","formatted_address"] });
   S.autocomplete.addListener("place_changed", () => {
     const place = S.autocomplete.getPlace();
     if(place && place.geometry && place.geometry.location){
-      const countryComp = (place.address_components||[]).find(c => c.types.includes("country"));
-      S.geocode = { lat: place.geometry.location.lat(), lng: place.geometry.location.lng(), formatted: place.formatted_address || input.value,
-        countryCode: countryComp ? countryComp.short_name : null, countryName: countryComp ? countryComp.long_name : null };
+      // Store geocode without country — country resolved separately via geocoder at demo step
+      S.geocode = { lat: place.geometry.location.lat(), lng: place.geometry.location.lng(), formatted: place.formatted_address || input.value, countryCode: null, countryName: null };
+      // Kick off a background geocode to resolve country without blocking the user
+      if(S.mapsKey) geocode(place.formatted_address || input.value).then(g => { if(g){ S.geocode.countryCode = g.countryCode; S.geocode.countryName = g.countryName; } }).catch(()=>{});
     }
   });
+  $("autocomplete-hint").textContent = "Autocomplete active — start typing the project address.";
 }
 function geocode(address){
   return new Promise((resolve, reject) => {
@@ -767,24 +942,32 @@ $("confirm-setup-btn").addEventListener("click", async () => {
   try{
     if(S.mapsKey){
       await loadMapsScript(S.mapsKey);
-      const addr = $("in-address").value.trim();
-      if(!addr) throw new Error("Address field is empty — type or select an address first");
-      if(!S.geocode) S.geocode = await geocode(addr);
-      $("maps-status").textContent = "Maps: connected ✓"; $("maps-status").className = "status-badge status-ok";
+      // Just verify the library loaded — no address needed at this stage
+      if(window.google && window.google.maps && window.google.maps.Geocoder){
+        $("maps-status").textContent = "Maps: connected ✓ (address geocoding runs on page 2)"; $("maps-status").className = "status-badge status-ok";
+        $("intro-maps-badge").textContent = "Maps ✓"; $("intro-maps-badge").className = "status-badge status-ok";
+      } else { throw new Error("Maps library loaded but API objects unavailable — check key restrictions"); }
     } else { $("maps-status").textContent = "Maps: skipped (no key)"; $("maps-status").className = "status-badge status-fail"; }
   } catch(err){ $("maps-status").textContent = "Maps: failed — " + err.message; $("maps-status").className = "status-badge status-fail"; }
   try{
     if(S.aiKey){
       const reply = await callAI("Reply with exactly one word: OK", false);
-      if(reply){ $("ai-status").textContent = "AI: connected ✓ (" + S.model + ")"; $("ai-status").className = "status-badge status-ok"; } else throw new Error("empty response");
+      if(reply){ $("ai-status").textContent = "AI: connected ✓ (" + S.model + ")"; $("ai-status").className = "status-badge status-ok";
+        $("intro-ai-badge").textContent = S.provider+" ✓"; $("intro-ai-badge").className = "status-badge status-ok"; } else throw new Error("empty response");
     } else { $("ai-status").textContent = "AI: skipped (no key)"; $("ai-status").className = "status-badge status-fail"; }
   } catch(err){ $("ai-status").textContent = "AI: failed — " + err.message; $("ai-status").className = "status-badge status-fail"; }
-  $("continue-row").style.display = "flex";
 });
-$("continue-btn").addEventListener("click", () => {
-  collapseSetup(); showStep("demo"); runDemoFetch();
+// continue-btn removed (devtype-continue-btn handles this now)
+/* ---- INTRO PAGE WIRING ---- */
+$("intro-start-btn").addEventListener("click", () => {
+  buildParamsFields();
+  showStep("setup");
 });
-$("edit-setup-btn").addEventListener("click", () => { showStep("setup"); });
+$("keys-toggle").addEventListener("click", () => {
+  $("keys-toggle").classList.toggle("open");
+  $("keys-panel").classList.toggle("open");
+});
+$("edit-setup-btn").addEventListener("click", () => { $("setup-summary").classList.add("hidden"); showStep("setup"); });
 function collapseSetup(){
   $("setup-summary").classList.remove("hidden");
   const addr = S.geocode ? S.geocode.formatted : $("in-address").value;
@@ -930,56 +1113,95 @@ function buildRefineFields(){
   const g = S.activeGroups;
   let html = "";
   if(g.includes("Residential") || g.includes("Investor")){
-    html += `<div class="row row3">
-      <div class="field"><label>3BHK size range (sqft)</label><input id="rf-3bhk-size" placeholder="e.g. 2560-3390"></div>
-      <div class="field"><label>4BHK size range (sqft)</label><input id="rf-4bhk-size" placeholder="e.g. 3895-4825"></div>
-      <div class="field"><label>Residential segment tier</label><select id="rf-res-tier"><option value="">Not specified</option><option>Mass / affordable</option><option>Mid-market</option><option selected>Aspirational premium</option><option>Premium</option><option>Ultra-luxury</option></select></div>
+    html += `
+    <div style="margin-bottom:18px;">
+      <div style="font-size:11.5px;color:var(--slate);margin-bottom:8px;font-weight:500;">RESIDENTIAL UNITS <span style="color:var(--slate-2);font-weight:400;">— add one row per unit type</span></div>
+      <table class="unit-table" id="unit-mix-table">
+        <thead><tr><th>Unit type</th><th>Size low (sqft)</th><th>Size high (sqft)</th><th>Avg price (Rs Cr)</th><th></th></tr></thead>
+        <tbody id="unit-mix-tbody">
+          <tr class="unit-row"><td><input class="um-type" placeholder="e.g. 2BHK"></td><td><input class="um-slo" type="number" placeholder="900"></td><td><input class="um-shi" type="number" placeholder="1200"></td><td><input class="um-price" type="number" step="0.1" placeholder="1.2"></td><td><button class="del-btn" onclick="this.closest('tr').remove()">&#x2715;</button></td></tr>
+        </tbody>
+      </table>
+      <span class="unit-row-add" id="add-unit-row">+ Add unit type</span>
+      <div class="row row3" style="margin-top:10px;">
+        <div class="field"><label>Residential segment tier</label><select id="rf-res-tier"><option value="">Not specified</option><option>Mass / affordable</option><option>Mid-market</option><option>Aspirational premium</option><option>Premium</option><option>Ultra-luxury / branded residence</option></select></div>
+        <div class="field"></div><div class="field"></div>
+      </div>
     </div>`;
   }
   if(g.includes("Office Tenant")){
     html += `<div class="row row3">
+      <div class="field"><label>Office: lease rate low (Rs/sqft/mo)</label><input id="rf-office-rate-lo" type="number" placeholder="e.g. 70"></div>
+      <div class="field"><label>Office: lease rate high (Rs/sqft/mo)</label><input id="rf-office-rate-hi" type="number" placeholder="e.g. 150"></div>
+      <div class="field"><label>Office positioning</label><select id="rf-office-tier"><option value="">Not specified</option><option>Grade A multi-tenant</option><option>GCC-anchor campus</option><option>Boutique / mid-market</option></select></div>
+    </div>
+    <div class="row row3">
       <div class="field"><label>Certification level</label><input id="rf-office-cert" placeholder="e.g. LEED Gold, WELL, IGBC"></div>
-      <div class="field"><label>Floor plate note</label><input id="rf-office-floorplate" placeholder="e.g. 35,000 sqft column-free floors"></div>
-      <div class="field"><label>Office positioning</label><select id="rf-office-tier"><option value="">Not specified</option><option selected>Grade A multi-tenant</option><option>GCC-anchor campus</option><option>Boutique / mid-market</option></select></div>
+      <div class="field"><label>Floor plate</label><input id="rf-office-floorplate" placeholder="e.g. 35,000 sqft column-free floors"></div>
+      <div class="field"></div>
     </div>`;
   }
   if(g.includes("Hospitality")){
     html += `<div class="row row3">
       <div class="field"><label>Operator / brand name</label><input id="rf-hotel-brand" placeholder="e.g. Marriott, independent lifestyle brand"></div>
-      <div class="field"><label>Star rating</label><select id="rf-hotel-star"><option value="">Not specified</option><option>4-star</option><option selected>5-star business</option><option>5-star luxury / lifestyle</option></select></div>
-      <div class="field"></div>
+      <div class="field"><label>Star rating</label><select id="rf-hotel-star"><option value="">Not specified</option><option>4-star</option><option>5-star business</option><option>5-star luxury / lifestyle</option></select></div>
+      <div class="field"><label>Target ADR (Rs/night)</label><input id="rf-hotel-adr" type="number" placeholder="e.g. 10000"></div>
     </div>`;
   }
   if(g.includes("Retail Tenant")){
     html += `<div class="row row3">
       <div class="field"><label>Anchor tenants (if known)</label><input id="rf-retail-anchors" placeholder="e.g. premium grocery, 2 flagship F&amp;B"></div>
-      <div class="field"><label>Retail positioning</label><select id="rf-retail-tier"><option value="">Not specified</option><option>Neighbourhood convenience</option><option selected>Curated F&amp;B-led high street</option><option>Destination/regional mall</option><option>Ultra-lux branded retail</option></select></div>
-      <div class="field"></div>
+      <div class="field"><label>Retail positioning</label><select id="rf-retail-tier"><option value="">Not specified</option><option>Neighbourhood convenience</option><option>Curated F&amp;B-led high street</option><option>Destination/regional mall</option><option>Ultra-lux branded retail</option></select></div>
+      <div class="field"><label>Target base rent (Rs/sqft/mo)</label><input id="rf-retail-rent" type="number" placeholder="e.g. 120"></div>
     </div>`;
   }
   $("refine-fields").innerHTML = html || '<div class="empty-state">No groups need product attributes.</div>';
+  const addBtn = $("add-unit-row");
+  if(addBtn) addBtn.addEventListener("click", () => {
+    const tbody = $("unit-mix-tbody");
+    const tr = document.createElement("tr"); tr.className="unit-row";
+    tr.innerHTML = `<td><input class="um-type" placeholder="e.g. 3BHK"></td><td><input class="um-slo" type="number" placeholder="1400"></td><td><input class="um-shi" type="number" placeholder="2000"></td><td><input class="um-price" type="number" step="0.1" placeholder="2.5"></td><td><button class="del-btn" onclick="this.closest('tr').remove()">&#x2715;</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function collectUnitMix(){
+  const rows = document.querySelectorAll ? document.querySelectorAll(".unit-row") : [];
+  const units = [];
+  rows.forEach(row => {
+    const type = row.querySelector?.(".um-type")?.value?.trim();
+    const slo = parseFloat(row.querySelector?.(".um-slo")?.value);
+    const shi = parseFloat(row.querySelector?.(".um-shi")?.value);
+    const price = parseFloat(row.querySelector?.(".um-price")?.value);
+    if(type) units.push({ type, sizeLow:isNaN(slo)?null:slo, sizeHigh:isNaN(shi)?null:shi, avgPriceCr:isNaN(price)?null:price });
+  });
+  return units;
 }
 function collectRefineParams(){
   const out = {};
-  if($("rf-3bhk-size")) out.bhk3Size = $("rf-3bhk-size").value.trim();
-  if($("rf-4bhk-size")) out.bhk4Size = $("rf-4bhk-size").value.trim();
+  out.unitMix = collectUnitMix();
   if($("rf-res-tier")) out.resTier = $("rf-res-tier").value;
   if($("rf-office-cert")) out.officeCert = $("rf-office-cert").value.trim();
   if($("rf-office-floorplate")) out.officeFloorplate = $("rf-office-floorplate").value.trim();
   if($("rf-office-tier")) out.officeTier = $("rf-office-tier").value;
+  if($("rf-office-rate-lo")) out.officeRateLo = parseFloat($("rf-office-rate-lo").value)||null;
+  if($("rf-office-rate-hi")) out.officeRateHi = parseFloat($("rf-office-rate-hi").value)||null;
   if($("rf-hotel-brand")) out.hotelBrand = $("rf-hotel-brand").value.trim();
   if($("rf-hotel-star")) out.hotelStar = $("rf-hotel-star").value;
+  if($("rf-hotel-adr")) out.hotelAdr = parseFloat($("rf-hotel-adr").value)||null;
   if($("rf-retail-anchors")) out.retailAnchors = $("rf-retail-anchors").value.trim();
   if($("rf-retail-tier")) out.retailTier = $("rf-retail-tier").value;
+  if($("rf-retail-rent")) out.retailRent = parseFloat($("rf-retail-rent").value)||null;
   return out;
 }
 function describeGroupAttrs(group, attrs){
   if(group==="Residential" || group==="Investor"){
     const bits = [];
-    if(attrs.bhk3Size) bits.push(`3BHK ${attrs.bhk3Size} sqft`);
-    if(attrs.bhk4Size) bits.push(`4BHK ${attrs.bhk4Size} sqft`);
-    if(attrs.resTier) bits.push(`positioned as ${attrs.resTier}`);
-    return bits.join(", ") || null;
+    if(attrs.unitMix && attrs.unitMix.length){
+      const mixStr = attrs.unitMix.map(u => `${u.type}${u.sizeLow?` ${u.sizeLow}-${u.sizeHigh}sqft`:""}${u.avgPriceCr?` @Rs${u.avgPriceCr}Cr`:""}`).join(", ");
+      bits.push(`unit mix: ${mixStr}`);
+    }
+    if(attrs.resTier) bits.push(`tier: ${attrs.resTier}`);
+    return bits.join("; ") || null;
   }
   if(group==="Office Tenant"){
     const bits = [];
@@ -1106,10 +1328,15 @@ function adaptiveRate(tap){
   return 1;
 }
 
-/* ================= LIVE RUN (shared) ================= */
-/* ================= LIVE SWARM VISUALIZATION ================= */
+/* ================= LIVE SWARM VISUALIZATION — REBUILT ================= */
 const GROUP_COLORS = { "Residential":"#5BBFA8", "Investor":"#9098A8", "Office Tenant":"#6E8FD9", "Hospitality":"#E0A05E", "Retail Tenant":"#D981A8" };
-const Swarm = { ctx:null, canvas:null, particles:[], anchorsPx:{}, raf:null, maxParticles:900, running:false, mode:"abstract", gmap:null, mapReady:false };
+// Financial dimension keys — kept in math but stripped from all visible gap/blocker output
+const FINANCIAL_DIMS = new Set(["Affordability fit","Rent affordability fit","Nightly budget fit"]);
+const Swarm = {
+  ctx:null, canvas:null, particles:[], anchorsPx:{}, centerPx:{x:320,y:210},
+  raf:null, maxParticles:1200, running:false, mode:"abstract",
+  gmap:null, mapReady:false, proj:null, radiusPx:180,
+};
 
 function householdMemberCount(note){
   if(!note) return 1;
@@ -1125,20 +1352,17 @@ function householdMemberCount(note){
   return clip(total, 1, 6);
 }
 
-// Procedural per-persona color via golden-angle hue rotation, stable across runs for the same name.
 function personaColor(name){
   const h = hashStr(name || "x");
-  const hue = (h * 137.508) % 360; // golden angle in degrees
+  const hue = (h * 137.508) % 360;
   return `hsl(${Math.round(hue)}, 62%, 60%)`;
 }
 
-// Great-circle offset: given a start lat/lng, a bearing (radians), and a distance (km), return the destination lat/lng.
 function latLngOffset(lat, lng, bearingRad, distanceKm){
-  const R = 6371;
-  const lat1 = lat*Math.PI/180, lng1 = lng*Math.PI/180;
-  const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distanceKm/R) + Math.cos(lat1)*Math.sin(distanceKm/R)*Math.cos(bearingRad));
-  const lng2 = lng1 + Math.atan2(Math.sin(bearingRad)*Math.sin(distanceKm/R)*Math.cos(lat1), Math.cos(distanceKm/R)-Math.sin(lat1)*Math.sin(lat2));
-  return { lat: lat2*180/Math.PI, lng: lng2*180/Math.PI };
+  const R = 6371, lat1=lat*Math.PI/180, lng1=lng*Math.PI/180;
+  const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distanceKm/R)+Math.cos(lat1)*Math.sin(distanceKm/R)*Math.cos(bearingRad));
+  const lng2 = lng1+Math.atan2(Math.sin(bearingRad)*Math.sin(distanceKm/R)*Math.cos(lat1), Math.cos(distanceKm/R)-Math.sin(lat1)*Math.sin(lat2));
+  return { lat:lat2*180/Math.PI, lng:lng2*180/Math.PI };
 }
 
 const DARK_MAP_STYLE = [
@@ -1156,145 +1380,170 @@ const DARK_MAP_STYLE = [
 function initSwarm(groups){
   let mapWorked = false;
   if(S.mapsKey && S.geocode && S.geocode.lat && window.google && window.google.maps){
-    try{ initMapSwarm(groups); mapWorked = true; } catch(e){ console.warn("Map swarm init failed, falling back:", e); }
+    try{ initMapSwarm(groups); mapWorked=true; } catch(e){ console.warn("Map swarm fallback:",e); }
   }
   if(!mapWorked) initAbstractSwarm(groups);
   renderSwarmLegend(groups);
-  if(!Swarm.running){ Swarm.running = true; swarmFrame(); }
+  Swarm.particles = [];
+  if(!Swarm.running){ Swarm.running=true; swarmFrame(); }
 }
 
 function initAbstractSwarm(groups){
-  Swarm.mode = "abstract";
-  $("swarm-map").style.display = "none"; $("swarm-overlay-canvas").style.display = "none";
-  Swarm.canvas = $("swarm-canvas"); Swarm.canvas.style.display = "block";
-  Swarm.ctx = Swarm.canvas.getContext("2d");
-  Swarm.particles = [];
-  const n = Math.max(1, groups.length);
-  const cx = Swarm.canvas.width/2, cy = Swarm.canvas.height/2, R = Math.min(cx,cy)-24;
-  Swarm.anchorsPx = {};
-  groups.forEach((g,i) => {
-    const angle = (i/n)*Math.PI*2 - Math.PI/2;
-    Swarm.anchorsPx[g] = { x: cx+Math.cos(angle)*R*0.6, y: cy+Math.sin(angle)*R*0.6, clusterR: R*0.45 };
+  Swarm.mode="abstract";
+  $("swarm-map").style.display="none"; $("swarm-overlay-canvas").style.display="none";
+  Swarm.canvas=$("swarm-canvas"); Swarm.canvas.style.display="block";
+  Swarm.ctx=Swarm.canvas.getContext("2d");
+  const w=Swarm.canvas.width, h=Swarm.canvas.height;
+  const cx=w/2, cy=h/2, R=Math.min(cx,cy)-28;
+  Swarm.centerPx={x:cx,y:cy}; Swarm.radiusPx=R;
+  const n=Math.max(1,groups.length); Swarm.anchorsPx={};
+  groups.forEach((g,i)=>{
+    const angle=(i/n)*Math.PI*2-Math.PI/2;
+    Swarm.anchorsPx[g]={x:cx+Math.cos(angle)*R*0.6, y:cy+Math.sin(angle)*R*0.6, clusterR:R*0.22};
   });
 }
 
 function initMapSwarm(groups){
-  Swarm.mode = "map";
-  $("swarm-canvas").style.display = "none";
-  $("swarm-map").style.display = "block"; $("swarm-overlay-canvas").style.display = "block";
-  const center = { lat: S.geocode.lat, lng: S.geocode.lng };
-  const radiusKm = parseFloat($("in-radius").value) || 5;
-
+  Swarm.mode="map";
+  $("swarm-canvas").style.display="none";
+  $("swarm-map").style.display="block"; $("swarm-overlay-canvas").style.display="block";
+  const center={lat:S.geocode.lat, lng:S.geocode.lng};
+  const radiusKm=pv("in-radius",5);
   if(!Swarm.gmap){
-    const zoom = clip(Math.round(14 - Math.log2(Math.max(radiusKm,0.5))), 10, 16);
-    Swarm.gmap = new google.maps.Map($("swarm-map"), {
-      center, zoom, styles: DARK_MAP_STYLE, disableDefaultUI:true, gestureHandling:"none",
-      draggable:false, keyboardShortcuts:false, clickableIcons:false, zoomControl:false,
-    });
-    new google.maps.Marker({ position:center, map:Swarm.gmap, title:$("in-name").value });
-    new google.maps.Circle({ center, radius:radiusKm*1000, map:Swarm.gmap,
-      fillColor:"#C9A227", fillOpacity:0.06, strokeColor:"#C9A227", strokeOpacity:0.5, strokeWeight:1.5 });
+    const zoom=clip(Math.round(14-Math.log2(Math.max(radiusKm,0.5))),10,16);
+    Swarm.gmap=new google.maps.Map($("swarm-map"),{center,zoom,styles:DARK_MAP_STYLE,disableDefaultUI:true,gestureHandling:"none",draggable:false,keyboardShortcuts:false,clickableIcons:false,zoomControl:false});
+    new google.maps.Marker({position:center,map:Swarm.gmap,title:$("in-name").value});
+    new google.maps.Circle({center,radius:radiusKm*1000,map:Swarm.gmap,fillColor:"#C9A227",fillOpacity:0.06,strokeColor:"#C9A227",strokeOpacity:0.5,strokeWeight:1.5});
   }
-
-  const recompute = () => {
-    const bounds = Swarm.gmap.getBounds();
-    if(!bounds) return false;
-    const ne = bounds.getNorthEast(), sw = bounds.getSouthWest();
-    const mapDiv = $("swarm-map");
-    const w = mapDiv.offsetWidth || 640, h = mapDiv.offsetHeight || 380;
-    Swarm.proj = { neLat:ne.lat(), neLng:ne.lng(), swLat:sw.lat(), swLng:sw.lng(), w, h };
-    Swarm.canvas = $("swarm-overlay-canvas"); Swarm.canvas.width = w; Swarm.canvas.height = h;
-    Swarm.ctx = Swarm.canvas.getContext("2d");
-    const n = Math.max(1, groups.length);
-    Swarm.anchorsPx = {};
-    groups.forEach((g,i) => {
-      const bearing = (i/n)*Math.PI*2;
-      const dest = latLngOffset(center.lat, center.lng, bearing, radiusKm*0.55);
-      const px = projectLatLng(dest.lat, dest.lng);
-      Swarm.anchorsPx[g] = { x:px.x, y:px.y, clusterR: Math.min(w,h)*0.16 };
+  const recompute=()=>{
+    const bounds=Swarm.gmap.getBounds(); if(!bounds) return false;
+    const ne=bounds.getNorthEast(), sw=bounds.getSouthWest();
+    const mapDiv=$("swarm-map"), w=mapDiv.offsetWidth||640, h=mapDiv.offsetHeight||380;
+    Swarm.proj={neLat:ne.lat(),neLng:ne.lng(),swLat:sw.lat(),swLng:sw.lng(),w,h};
+    Swarm.canvas=$("swarm-overlay-canvas"); Swarm.canvas.width=w; Swarm.canvas.height=h;
+    Swarm.ctx=Swarm.canvas.getContext("2d");
+    const ctr=projectLatLng(center.lat,center.lng);
+    Swarm.centerPx=ctr;
+    const edgePt=latLngOffset(center.lat,center.lng,0,radiusKm);
+    const edgePx=projectLatLng(edgePt.lat,edgePt.lng);
+    Swarm.radiusPx=Math.abs(ctr.y-edgePx.y);
+    const n=Math.max(1,groups.length); Swarm.anchorsPx={};
+    groups.forEach((g,i)=>{
+      const bearing=(i/n)*Math.PI*2;
+      // Bias anchors to land-likely bearings: offset from pure N/S/E/W which often hit water/parks at extremes
+      const landBearing=bearing+0.4*(Math.random()-0.5);
+      const dest=latLngOffset(center.lat,center.lng,landBearing,radiusKm*0.52);
+      const px=projectLatLng(dest.lat,dest.lng);
+      Swarm.anchorsPx[g]={x:px.x,y:px.y,clusterR:Swarm.radiusPx*0.18};
     });
-    Swarm.mapReady = true;
-    return true;
+    Swarm.mapReady=true; return true;
   };
-  if(!recompute()){
-    google.maps.event.addListenerOnce(Swarm.gmap, "idle", recompute);
-  }
+  if(!recompute()) google.maps.event.addListenerOnce(Swarm.gmap,"idle",recompute);
 }
-function projectLatLng(lat, lng){
-  const p = Swarm.proj;
-  const x = (lng - p.swLng) / (p.neLng - p.swLng) * p.w;
-  const y = (p.neLat - lat) / (p.neLat - p.swLat) * p.h;
-  return { x, y };
+function projectLatLng(lat,lng){
+  const p=Swarm.proj;
+  return { x:(lng-p.swLng)/(p.neLng-p.swLng)*p.w, y:(p.neLat-lat)/(p.neLat-p.swLat)*p.h };
 }
 
 function renderSwarmLegend(groups){
-  $("swarm-legend").innerHTML = groups.map(g => `<span><span class="swarm-dot" style="background:${GROUP_COLORS[g]||'#C9A227'}"></span>${g}</span>`).join("") +
-    `<span style="margin-left:auto;color:#5C6470;">color = persona &middot; position = group &middot; opacity = conviction</span>`;
-}
-function getAnchor(group){ return Swarm.anchorsPx[group] || { x:(Swarm.canvas?Swarm.canvas.width:320)/2, y:(Swarm.canvas?Swarm.canvas.height:210)/2, clusterR:60 }; }
-function addSwarmBurst(group, personaName, decision, memberCount){
-  if(Swarm.mode==="map" && !Swarm.mapReady) return; // skip until projection is ready, avoids drawing in wrong place
-  const a = getAnchor(group);
-  const clusterR = a.clusterR * (0.3+Math.random()*0.7);
-  const clusterAngle = Math.random()*Math.PI*2;
-  const baseX = a.x + Math.cos(clusterAngle)*clusterR, baseY = a.y + Math.sin(clusterAngle)*clusterR;
-  const targetAlpha = decision==="Likely yes" ? 1.0 : decision==="Maybe / negotiable" ? 0.55 : 0.22;
-  const color = personaColor(personaName);
-  for(let k=0;k<memberCount;k++){
-    const jitterAngle = Math.random()*Math.PI*2, jitterR = Math.random()*9;
-    Swarm.particles.push({
-      x: baseX+Math.cos(jitterAngle)*jitterR, y: baseY+Math.sin(jitterAngle)*jitterR,
-      color, alpha:0, targetAlpha, r:2.6, persona:personaName, decision, group,
-    });
-  }
-  if(Swarm.particles.length > Swarm.maxParticles) Swarm.particles.splice(0, Swarm.particles.length-Swarm.maxParticles);
-}
-function swarmFrame(){
-  const ctx = Swarm.ctx;
-  if(ctx && Swarm.canvas){
-    const w = Swarm.canvas.width, h = Swarm.canvas.height;
-    ctx.clearRect(0,0,w,h);
-    if(Swarm.mode === "abstract"){
-      const cx=w/2, cy=h/2, R=Math.min(cx,cy)-24;
-      ctx.strokeStyle="rgba(201,162,39,0.35)"; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
-      ctx.fillStyle="rgba(201,162,39,0.04)"; ctx.fill();
-    }
-    Swarm.particles.forEach(p => {
-      if(p.alpha < p.targetAlpha) p.alpha = Math.min(p.targetAlpha, p.alpha+0.06);
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha; ctx.fill(); ctx.globalAlpha = 1;
-    });
-  }
-  if(Swarm.running) Swarm.raf = requestAnimationFrame(swarmFrame);
+  $("swarm-legend").innerHTML=groups.map(g=>`<span><span class="swarm-dot" style="background:${GROUP_COLORS[g]||'#C9A227'}"></span>${g}</span>`).join("")+
+    `<span style="margin-left:auto;color:#5C6470;">color = persona · position = group · path = conviction</span>`;
 }
 
-/* hover tooltip — works on whichever canvas is currently active */
+function getAnchor(group){ return Swarm.anchorsPx[group]||{x:Swarm.centerPx.x,y:Swarm.centerPx.y,clusterR:40}; }
+
+function spawnPoint(){
+  // Spawn outside the catchment circle but not too far, avoiding extreme edges
+  const spawnR = Swarm.radiusPx*(1.15+Math.random()*0.35);
+  const angle = Math.random()*Math.PI*2;
+  return {
+    x: Swarm.centerPx.x+Math.cos(angle)*spawnR,
+    y: Swarm.centerPx.y+Math.sin(angle)*spawnR,
+  };
+}
+
+function addSwarmBurst(group, personaName, decision, memberCount){
+  if(Swarm.mode==="map" && !Swarm.mapReady) return;
+  const a=getAnchor(group);
+  const color=personaColor(personaName);
+  for(let k=0;k<memberCount;k++){
+    const sp=spawnPoint();
+    // Cluster jitter around the group anchor
+    const jAngle=Math.random()*Math.PI*2, jR=Math.random()*a.clusterR;
+    const tx=a.x+Math.cos(jAngle)*jR, ty=a.y+Math.sin(jAngle)*jR;
+    // Trajectory: Likely = fast straight, Maybe = gentle curve, Unlikely = drifts sideways and fades
+    const speed = decision==="Likely yes" ? 3.5+Math.random()*1.5 : decision==="Maybe / negotiable" ? 1.8+Math.random()*1.2 : 0.9+Math.random()*0.8;
+    const targetAlpha = decision==="Likely yes" ? 0.92+Math.random()*0.08 : decision==="Maybe / negotiable" ? 0.5+Math.random()*0.15 : 0.18+Math.random()*0.1;
+    const drift = decision==="Unlikely / no" ? (Math.random()-0.5)*60 : 0;
+    Swarm.particles.push({
+      x:sp.x, y:sp.y, tx, ty, drift, speed,
+      color, alpha:0, targetAlpha, r:2.4,
+      persona:personaName, decision, group, arrived:false,
+    });
+  }
+  if(Swarm.particles.length>Swarm.maxParticles) Swarm.particles.splice(0,Swarm.particles.length-Swarm.maxParticles);
+}
+
+function swarmFrame(){
+  const ctx=Swarm.ctx;
+  if(ctx && Swarm.canvas){
+    const w=Swarm.canvas.width, h=Swarm.canvas.height;
+    ctx.clearRect(0,0,w,h);
+    if(Swarm.mode==="abstract"){
+      const cx=Swarm.centerPx.x, cy=Swarm.centerPx.y, R=Swarm.radiusPx;
+      ctx.strokeStyle="rgba(201,162,39,0.35)"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle="rgba(201,162,39,0.03)"; ctx.fill();
+      // center pin
+      ctx.fillStyle="rgba(201,162,39,0.7)"; ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2); ctx.fill();
+    }
+    Swarm.particles.forEach(p=>{
+      if(!p.arrived){
+        // Move toward target with slight drift perpendicular for unliklies
+        const dx=p.tx-p.x, dy=p.ty-p.y;
+        const dist=Math.hypot(dx,dy);
+        if(dist < p.speed+0.5){
+          p.x=p.tx; p.y=p.ty; p.arrived=true;
+        } else {
+          const perp={x:-dy/dist, y:dx/dist};
+          p.x += (dx/dist)*p.speed + perp.x*p.drift*0.01;
+          p.y += (dy/dist)*p.speed + perp.y*p.drift*0.01;
+          p.drift *= 0.97; // decay drift over time
+        }
+      }
+      if(p.alpha<p.targetAlpha) p.alpha=Math.min(p.targetAlpha,p.alpha+0.045);
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.color; ctx.globalAlpha=p.alpha; ctx.fill(); ctx.globalAlpha=1;
+    });
+  }
+  if(Swarm.running) Swarm.raf=requestAnimationFrame(swarmFrame);
+}
+
 function setupSwarmHover(){
-  [$("swarm-canvas"), $("swarm-overlay-canvas")].forEach(canvas => {
-    if(!canvas || canvas.__hoverBound) return;
-    canvas.__hoverBound = true;
-    canvas.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width/rect.width, scaleY = canvas.height/rect.height;
-      const mx = (e.clientX-rect.left)*scaleX, my = (e.clientY-rect.top)*scaleY;
+  [$("swarm-canvas"),$("swarm-overlay-canvas")].forEach(canvas=>{
+    if(!canvas||canvas.__hoverBound) return;
+    canvas.__hoverBound=true;
+    canvas.addEventListener("mousemove",(e)=>{
+      const rect=canvas.getBoundingClientRect();
+      const scaleX=canvas.width/rect.width, scaleY=canvas.height/rect.height;
+      const mx=(e.clientX-rect.left)*scaleX, my=(e.clientY-rect.top)*scaleY;
       let nearest=null, nearestD=14;
       for(let i=Swarm.particles.length-1;i>=0;i--){
-        const p = Swarm.particles[i];
-        const d = Math.hypot(p.x-mx, p.y-my);
-        if(d < nearestD){ nearest = p; nearestD = d; }
+        const p=Swarm.particles[i]; const d=Math.hypot(p.x-mx,p.y-my);
+        if(d<nearestD){nearest=p; nearestD=d;}
       }
-      const tip = $("swarm-tooltip");
+      const tip=$("swarm-tooltip");
       if(nearest){
-        tip.textContent = `${nearest.persona} — ${nearest.decision}`;
-        tip.style.left = (e.clientX - canvas.closest(".swarm-wrap").getBoundingClientRect().left + 12) + "px";
-        tip.style.top = (e.clientY - canvas.closest(".swarm-wrap").getBoundingClientRect().top + 12) + "px";
+        tip.textContent=`${nearest.persona} — ${nearest.decision}`;
+        tip.style.left=(e.clientX-canvas.closest(".swarm-wrap").getBoundingClientRect().left+12)+"px";
+        tip.style.top=(e.clientY-canvas.closest(".swarm-wrap").getBoundingClientRect().top+12)+"px";
         tip.classList.remove("hidden");
       } else { tip.classList.add("hidden"); }
     });
-    canvas.addEventListener("mouseleave", () => $("swarm-tooltip").classList.add("hidden"));
+    canvas.addEventListener("mouseleave",()=>$("swarm-tooltip").classList.add("hidden"));
   });
 }
+setupSwarmHover();
 setupSwarmHover();
 
 const SPEED = { slow:{batch:8,delay:140}, normal:{batch:25,delay:70}, fast:{batch:70,delay:30} };
@@ -1321,8 +1570,9 @@ async function liveRun(jobs, title){
       const r = genAgentFromDef(job.persona, job.P);
       const final = Math.round(clip(r.final,1,10)*100)/100;
       const decision = final>=7.5?"Likely yes":final>=5.5?"Maybe / negotiable":"Unlikely / no";
-      const worstDim = Object.entries(r.comps).reduce((a,b)=>b[1]<a[1]?b:a)[0];
-      const gap = r.comps[worstDim]<7.5 ? (gapMaps[job.persona.name][worstDim]||(worstDim+" below expectation")) : "No significant gap identified";
+      const nonFinComps = Object.entries(r.comps).filter(([k])=>!FINANCIAL_DIMS.has(k));
+      const worstDim = nonFinComps.length ? nonFinComps.reduce((a,b)=>b[1]<a[1]?b:a)[0] : Object.entries(r.comps).reduce((a,b)=>b[1]<a[1]?b:a)[0];
+      const gap = r.comps[worstDim]<7.5 ? (gapMaps[job.persona.name][worstDim]||(worstDim+" below expectation")) : "No dominant experience gap";
       const age = Math.floor(randUnif(job.persona.ageMin, job.persona.ageMax+1));
       const qualified = (r.ratio===null || r.ratio>=0.85) && r.catchment;
       const agent = { id:"A"+String(idCounter++).padStart(5,"0"), persona:job.persona.name, group:job.persona.group, age,
@@ -1351,15 +1601,16 @@ function aggregateByPersona(agents){
   return Object.values(map).map(c => {
     const n=c.agents.length; const likely=c.agents.filter(a=>a.likely==="Yes").length; const qualified=c.agents.filter(a=>a.qualified==="Yes").length;
     const avgScore=c.agents.reduce((s,a)=>s+a.score,0)/n;
-    const gapCounts={}; c.agents.forEach(a=>{ if(a.gap!=="No significant gap identified") gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
+    // gap counts — financial dims excluded from visible output
+    const gapCounts={}; c.agents.forEach(a=>{ if(a.gap && a.gap!=="No significant gap identified" && !FINANCIAL_DIMS.has(a.gap)) gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
     const topGapEntry=Object.entries(gapCounts).sort((x,y)=>y[1]-x[1])[0];
     const unlikelyAgents = c.agents.filter(a => a.decision === "Unlikely / no");
-    const unlikelyGapCounts={}; unlikelyAgents.forEach(a=>{ if(a.gap!=="No significant gap identified") unlikelyGapCounts[a.gap]=(unlikelyGapCounts[a.gap]||0)+1; });
+    const unlikelyGapCounts={}; unlikelyAgents.forEach(a=>{ if(a.gap && a.gap!=="No significant gap identified" && !FINANCIAL_DIMS.has(a.gap)) unlikelyGapCounts[a.gap]=(unlikelyGapCounts[a.gap]||0)+1; });
     const topGapUnlikelyEntry=Object.entries(unlikelyGapCounts).sort((x,y)=>y[1]-x[1])[0];
     const ages=c.agents.map(a=>a.age);
     return { persona:c.persona, group:c.group, n, likelyRate:likely/n, qualifiedRate:qualified/n, avgScore,
-      topGap: topGapEntry?topGapEntry[0]:"No significant gap identified",
-      topGapUnlikely: topGapUnlikelyEntry ? topGapUnlikelyEntry[0] : (unlikelyAgents.length===0 ? "Strong performer — almost no 'unlikely' agents" : "No dominant blocker among non-converters"),
+      topGap: topGapEntry?topGapEntry[0]:"No dominant experience gap",
+      topGapUnlikely: topGapUnlikelyEntry ? topGapUnlikelyEntry[0] : (unlikelyAgents.length===0 ? "Strong performer — almost no non-converters" : "No dominant experience gap"),
       unlikelyCount: unlikelyAgents.length,
       ageMin:Math.min(...ages), ageMax:Math.max(...ages) };
   }).sort((a,b)=>b.likelyRate-a.likelyRate);
@@ -1427,7 +1678,176 @@ $("advance-stage2-btn").addEventListener("click", () => {
   $("in-stage1-topn").value = n;
   const advancing = stratifiedTopN(S.stage1Ranked, n);
   S.stage1Survivors = advancing.map(r => S.candidates.find(c => c.name === r.persona)).filter(Boolean);
-  showStep("stage2");
+  buildFeaturesFields();
+  showStep("features");
+});
+
+/* ================= PROJECT FEATURES STEP ================= */
+function buildFeaturesFields(){
+  const g = S.activeGroups;
+  let html = "";
+  if(g.includes("Residential") || g.includes("Investor")){
+    html += `<div class="row"><div class="field"><label>On-site residential amenities &amp; features</label>
+      <input id="ft-res-amenities" placeholder="e.g. Rooftop pool, co-working lounge, gym with personal trainers, EV charging, 24hr concierge"></div>
+      <div class="field"><label>Nearby services within the project or walking distance</label>
+      <input id="ft-res-nearby" placeholder="e.g. Doctor's clinic, pharmacy, premium grocery, kids' play zone, jogging track"></div></div>`;
+  }
+  if(g.includes("Office Tenant")){
+    html += `<div class="row"><div class="field"><label>Office building features</label>
+      <input id="ft-office-features" placeholder="e.g. 100% power backup, 10 gbps fiber, food court on G+1, 4:1000 parking, crèche"></div>
+      <div class="field"><label>Transit &amp; connectivity</label>
+      <input id="ft-office-transit" placeholder="e.g. 5 min walk from metro, ORR interchange nearby, shuttle service"></div></div>`;
+  }
+  if(g.includes("Hospitality")){
+    html += `<div class="row"><div class="field"><label>Hotel on-site features</label>
+      <input id="ft-hotel-features" placeholder="e.g. 14 meeting rooms, 1200-pax ballroom, dedicated business floor, 24hr room service"></div>
+      <div class="field"><label>Guest convenience</label>
+      <input id="ft-hotel-convenience" placeholder="e.g. 200m covered walk to office tower, airport express nearby, self check-in kiosks"></div></div>`;
+  }
+  if(g.includes("Retail Tenant")){
+    html += `<div class="row"><div class="field"><label>Retail / F&amp;B confirmed features</label>
+      <input id="ft-retail-features" placeholder="e.g. Confirmed: premium grocery anchor, 3 fine-dining F&B, valet, 2000 car parking basement"></div>
+      <div class="field"><label>Footfall drivers</label>
+      <input id="ft-retail-footfall" placeholder="e.g. Captive audience: 350 residential units, 800 hotel keys, 15000 daily office workers on site"></div></div>`;
+  }
+  $("features-fields").innerHTML = html || '<div class="empty-state">No groups require feature input for this development type.</div>';
+}
+function collectFeaturesText(){
+  const parts = {};
+  const fields = {
+    "Residential": ["ft-res-amenities","ft-res-nearby"],
+    "Investor": ["ft-res-amenities","ft-res-nearby"],
+    "Office Tenant": ["ft-office-features","ft-office-transit"],
+    "Hospitality": ["ft-hotel-features","ft-hotel-convenience"],
+    "Retail Tenant": ["ft-retail-features","ft-retail-footfall"],
+  };
+  S.activeGroups.forEach(g => {
+    const ids = fields[g] || [];
+    const vals = ids.map(id => $( id )?.value?.trim()).filter(Boolean);
+    if(vals.length) parts[g] = vals.join(". ");
+  });
+  return parts;
+}
+
+$("apply-features-btn").addEventListener("click", async () => {
+  if(!S.aiKey){ $("features-status").textContent = "Add an AI key in step 3 first — or skip."; return; }
+  const featuresText = collectFeaturesText();
+  if(!Object.keys(featuresText).length){ $("features-status").textContent = "No features entered. Fill in some fields above or skip."; return; }
+  $("features-status").innerHTML = '<span class="loader"></span> adjusting dimension scores for stated features…';
+  const survivorNames = S.stage1Survivors.map(c=>c.name);
+  const personaList = S.stage1Survivors.slice(0,20).map(c => `- "${c.name}" (${c.group}): dimensions: ${c.dimensions.map(d=>d.name).join(", ")}`).join("\n");
+  const featsList = Object.entries(featuresText).map(([g,t])=>`${g}: ${t}`).join("\n");
+  const prompt = `A real estate project has the following confirmed on-site and nearby features (developer-stated, not independently verified):
+${featsList}
+
+The following buyer/tenant personas are being simulated against this project. For each persona, if any of their evaluation dimensions are DIRECTLY addressed by the stated features, return an adjusted mean score for that dimension (higher means the feature genuinely resolves that concern). Only adjust dimensions where there is a clear, direct match — do not inflate scores for unrelated features. If no adjustment is warranted, omit the persona entirely.
+
+Personas and their dimensions:
+${personaList}
+
+Respond ONLY with a JSON object, no markdown fences:
+{ "PersonaName": { "DimensionName": <adjusted mean, 1-10> }, ... }`;
+  try{
+    const text = await callAI(prompt, true);
+    const adjustments = extractJSON(text);
+    let adjustCount = 0;
+    S.stage1Survivors.forEach(persona => {
+      const adj = adjustments[persona.name];
+      if(!adj) return;
+      persona.dimensions.forEach(dim => {
+        if(adj[dim.name] !== undefined){
+          const newMean = clip(parseFloat(adj[dim.name]), 1, 10);
+          if(Math.abs(newMean - dim.mean) > 0.05){
+            dim.mean = newMean; dim.aiAdjusted = true; dim.adjustedByFeature = true; adjustCount++;
+          }
+        }
+      });
+    });
+    $("features-status").textContent = `${adjustCount} dimension(s) adjusted based on stated features. All adjustments labeled "Developer-stated" in outputs.`;
+  } catch(err){
+    $("features-status").textContent = "AI adjustment failed: " + err.message + " — you can still proceed to Stage 2 with unadjusted scores.";
+  }
+});
+$("skip-features-btn").addEventListener("click", () => showStep("stage2"));
+$("continue-stage2-btn").addEventListener("click", () => showStep("stage2"));
+
+/* ---- NEARBY AMENITY SCAN (Google Places + AI gap analysis) ---- */
+const AMENITY_TYPES = {
+  school:       { label:"School / nursery",   type:"school" },
+  hospital:     { label:"Hospital / clinic",  type:"hospital" },
+  pharmacy:     { label:"Pharmacy",           type:"pharmacy" },
+  gym:          { label:"Gym / fitness",      type:"gym" },
+  grocery:      { label:"Grocery / supermarket", type:"supermarket" },
+  restaurant:   { label:"Restaurant / F&B",   type:"restaurant" },
+  cafe:         { label:"Café / coffee",      type:"cafe" },
+  bank:         { label:"Bank / ATM",         type:"bank" },
+  park:         { label:"Park / green space", type:"park" },
+  transit:      { label:"Metro / bus stop",   type:"transit_station" },
+};
+const MIN_RATING = 3.8, MIN_REVIEWS = 100;
+
+$("scan-nearby-btn").addEventListener("click", async () => {
+  if(!S.mapsKey || !S.geocode){ $("features-status").textContent = "Need Maps key + confirmed location. Confirm setup first."; return; }
+  if(!S.aiKey){ $("features-status").textContent = "Need AI key for gap analysis."; return; }
+  $("features-status").innerHTML = '<span class="loader"></span> asking AI for walkability radius…';
+
+  // Step 1: ask AI for city-appropriate walkability radius
+  let walkM = 700;
+  try {
+    const wText = await callAI(`What is a typical walkability radius in metres for the city context: "${S.geocode.formatted}"? Reply with ONLY a number between 300 and 1200. No units, no explanation.`, false);
+    const parsed = parseInt(wText.replace(/\D/g,""));
+    if(parsed >= 300 && parsed <= 1200) walkM = parsed;
+  } catch(e){}
+
+  $("features-status").innerHTML = `<span class="loader"></span> scanning Places within ${walkM}m…`;
+
+  // Step 2: scan each amenity type
+  const loc = new google.maps.LatLng(S.geocode.lat, S.geocode.lng);
+  const found = {};
+  await Promise.all(Object.entries(AMENITY_TYPES).map(async ([key, cfg]) => {
+    try{
+      const results = await nearbySearch(loc, walkM, cfg.type);
+      const qualified = results.filter(p =>
+        (p.rating||0) >= MIN_RATING && (p.user_ratings_total||0) >= MIN_REVIEWS
+      );
+      found[key] = { label:cfg.label, all:results.length, qualified, walkM };
+    } catch(e){ found[key] = { label:cfg.label, all:0, qualified:[], walkM }; }
+  }));
+
+  // Step 3: render what was found
+  const rows = Object.entries(found).map(([k,v]) => {
+    const q = v.qualified.length;
+    const best = v.qualified[0];
+    return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:5px;font-size:12px;">
+      <span style="width:160px;color:var(--slate);">${v.label}</span>
+      <span class="${q>0?'status-ok':'status-fail'} status-badge" style="font-size:10.5px;padding:2px 8px;">${q>0?`${q} nearby ✓`:"none qualifying"}</span>
+      ${best?`<span style="color:var(--slate-2);">Best: ${best.name} (${best.rating}★, ${best.user_ratings_total} reviews)</span>`:""}
+    </div>`;
+  }).join("");
+  $("nearby-scan-results").innerHTML = `
+    <div class="pdcard" style="margin-top:0;">
+      <div class="pdname">Nearby amenities (${walkM}m walkability, rating ≥${MIN_RATING}, reviews ≥${MIN_REVIEWS})</div>
+      <div style="margin:10px 0;">${rows}</div>
+    </div>`;
+
+  // Step 4: AI gap analysis — what's missing vs ideal for this segment/positioning
+  $("features-status").innerHTML = `<span class="loader"></span> analysing gaps vs ideal amenity set…`;
+  const segment = S.productAttrs?.resTier || S.productAttrs?.officeTier || S.productAttrs?.hotelStar || "premium";
+  const foundSummary = Object.entries(found).map(([k,v])=>`${v.label}: ${v.qualified.length} qualifying within ${walkM}m`).join(", ");
+  try {
+    const gapPrompt = `A ${segment} real estate project is located at: ${S.geocode.formatted}.
+Within ${walkM}m walkability radius, the following amenities meet the quality bar (rating>=${MIN_RATING}, reviews>=${MIN_REVIEWS}): ${foundSummary}.
+Based on the positioning ("${segment}"), what key amenities are MISSING that buyers/tenants of this tier would reasonably expect to have within walking distance? List only genuinely missing items (not present in the qualifying list above). Reply in 2-3 short bullet points. Be specific and honest — do not list things that are already present.`;
+    const gapText = await callAI(gapPrompt, false);
+    $("nearby-scan-results").innerHTML += `<div class="disclaimer" style="margin-top:8px;"><b>AI gap analysis (unverified):</b> ${gapText.replace(/\n/g,"<br>")}</div>`;
+    // Pre-populate the "nearby" feature field if residential
+    const nearbyField = $("ft-res-nearby");
+    if(nearbyField && !nearbyField.value.trim()){
+      const presentList = Object.values(found).filter(v=>v.qualified.length>0).map(v=>`${v.qualified[0].name} (${v.label})`).join(", ");
+      if(presentList) nearbyField.value = presentList;
+    }
+  } catch(e){ $("features-status").textContent = "Gap analysis failed: " + e.message; return; }
+  $("features-status").textContent = `Scan complete — ${walkM}m radius, ${Object.values(found).filter(v=>v.qualified.length>0).length} amenity types found. Gap analysis shown above. Pre-populated nearby field where empty.`;
 });
 
 /* ================= STAGE 2 ================= */
@@ -1511,14 +1931,41 @@ function renderFinalResults(){
 
   const labels = S.finalPersonas.map(p=>p.persona);
   destroyChart("scoreChart");
-  charts.scoreChart = new Chart($("scoreChart"), { type:"bar", data:{ labels, datasets:[{label:"Avg score", data:S.finalPersonas.map(p=>p.avgScore), backgroundColor:"#7F77DD"}] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,max:10}, x:{ticks:{autoSkip:false,maxRotation:60,font:{size:9}}} } } });
+  const scoreLabelPlugin = {
+    id:"scoreLabels",
+    afterDatasetsDraw(chart){
+      const {ctx, data} = chart;
+      chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+        const val = data.datasets[0].data[i];
+        if(val===undefined) return;
+        ctx.fillStyle="#1B2430"; ctx.font="500 10.5px 'IBM Plex Sans',sans-serif"; ctx.textAlign="center";
+        ctx.fillText(parseFloat(val).toFixed(1), bar.x, bar.y - 4);
+      });
+    }
+  };
+  charts.scoreChart = new Chart($("scoreChart"), { type:"bar",
+    data:{ labels, datasets:[{label:"Avg experience score", data:S.finalPersonas.map(p=>p.avgScore), backgroundColor:"#7F77DD", borderRadius:3}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ y:{beginAtZero:true, max:10, grid:{color:"rgba(0,0,0,0.05)"}, ticks:{callback:v=>v+"/10"}},
+        x:{ticks:{autoSkip:false,maxRotation:55,font:{size:9}}} } },
+    plugins:[scoreLabelPlugin] });
 
-  const gapCounts={}; finalAgents.filter(a=>a.gap!=="No significant gap identified").forEach(a=>{ gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
+  // Fix 3: denominator = Unlikely + Maybe (all non-converters, not just Unlikely)
+  const gapCounts={};
+  finalAgents.filter(a=>a.gap && a.gap!=="No dominant experience gap" && !FINANCIAL_DIMS.has(a.gap) && (a.decision==="Unlikely / no" || a.decision==="Maybe / negotiable")).forEach(a=>{ gapCounts[a.gap]=(gapCounts[a.gap]||0)+1; });
+  const nonConverter_total = finalAgents.filter(a=>a.decision==="Unlikely / no" || a.decision==="Maybe / negotiable").length || 1;
   const topGaps = Object.entries(gapCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const gapPcts = topGaps.map(([,n])=>Math.round(100*n/nonConverter_total));
   destroyChart("gapChart");
-  charts.gapChart = new Chart($("gapChart"), { type:"bar", data:{ labels:topGaps.map(g=>g[0]), datasets:[{label:"Times flagged", data:topGaps.map(g=>g[1]), backgroundColor:"#C9A227"}] },
-    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}} } });
+  charts.gapChart = new Chart($("gapChart"), { type:"bar",
+    data:{ labels: topGaps.map(([g,n])=>`${g} (${n})`), datasets:[{label:"% of non-converters", data:gapPcts, backgroundColor:"#C9A227", borderRadius:2,
+      rawCounts: topGaps.map(([,n])=>n) }] },
+    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false},
+        tooltip:{ callbacks:{
+          label: ctx => `${ctx.parsed.x}% of non-converters (${ctx.dataset.rawCounts[ctx.dataIndex]} flags out of ${nonConverter_total} Unlikely+Maybe agents)`,
+        }}},
+      scales:{x:{beginAtZero:true, max:100, grid:{color:"rgba(0,0,0,0.05)"}, ticks:{callback:v=>v+"%"}}} } });
 
   // likely-to-invest desires vs not-likely-to-invest gaps, split by each persona's own likelyRate
   const likelyBucket = S.finalPersonas.filter(p => p.likelyRate >= 0.5).sort((a,b)=>b.likelyRate-a.likelyRate);
@@ -1526,11 +1973,12 @@ function renderFinalResults(){
   $("likely-desires-cards").innerHTML = likelyBucket.length ? desireCardsHtml(likelyBucket) : '<div class="empty-state">No final persona currently has a majority-likely conversion rate.</div>';
   $("unlikely-gaps-cards").innerHTML = unlikelyBucket.length ? gapCardsHtml(unlikelyBucket) : '<div class="empty-state">Every final persona currently has a majority-likely conversion rate &mdash; nobody fell into the "not likely" bucket.</div>';
 
-  // segmented output
+  // segmented output — always show per-component
   const byGroup = {}; S.finalPersonas.forEach(p => { (byGroup[p.group]=byGroup[p.group]||[]).push(p); });
   let segHtml = "";
   const order = ["Residential","Investor","Office Tenant","Hospitality","Retail Tenant"];
-  order.filter(g => g !== "Investor" && byGroup[g]).forEach(g => {
+  const activeOutputGroups = order.filter(g => g !== "Investor" && byGroup[g]);
+  activeOutputGroups.forEach(g => {
     segHtml += `<div class="group-section"><h3>${g}</h3>${personaCardsHtml(byGroup[g])}`;
     if(g === "Residential" && byGroup["Investor"]){
       segHtml += `<div class="nested-note">NRI investor track (same residential product, evaluated remotely)</div>${personaCardsHtml(byGroup["Investor"])}`;
@@ -1538,18 +1986,87 @@ function renderFinalResults(){
     segHtml += `</div>`;
   });
   $("segmented-output").innerHTML = segHtml;
-  $("combined-cards").innerHTML = personaCardsHtml(S.finalPersonas, true);
 
+  // only show combined if there are multiple active component groups
+  const isMixed = activeOutputGroups.length > 1;
+  $("combined-section").classList.toggle("hidden", !isMixed);
+  if(isMixed) $("combined-cards").innerHTML = personaCardsHtml(S.finalPersonas);
+
+  const featuresText = collectFeaturesText();
+  const featuresApplied = Object.keys(featuresText).length > 0 && S.stage1Survivors.some(p => p.dimensions.some(d=>d.adjustedByFeature));
   $("assumption-list").innerHTML = `
     <li><b>Stage 0 candidates:</b> ${S.candidates.length} discovered, catchment-only prompt (no project pricing mentioned).</li>
     <li><b>Stage 1:</b> ${S.stage1Agents.length.toLocaleString()} agents, adaptive sampling by pool size, ranked by Likely rate.</li>
-    <li><b>Stage 1 &rarr; Stage 2:</b> top ${S.stage1Survivors.length} advanced, ${parseInt($("in-stage2-n").value)} agents each (${S.stage2Agents.length.toLocaleString()} total).</li>
+    <li><b>Stage 1 &rarr; Stage 2:</b> top ${S.stage1Survivors.length} advanced, ${pv("in-stage2-n",200)} agents each (${S.stage2Agents.length.toLocaleString()} total).</li>
+    ${featuresApplied ? `<li><b style="color:var(--warn);">Developer-stated features applied:</b> some dimension confidence scores were adjusted upward based on developer-stated (unverified) project features. These are not independent findings.</li>` : ""}
     <li><b>Final cut:</b> ${S.finalPersonas.length} personas confirmed after Stage 2 re-ranking.</li>`;
   renderNotMadeCut();
+  renderAnalytics(finalAgents);
   S.dataPage = 1;
   renderDataTable(finalAgents);
 }
 const CUT_PER_PAGE = 10;
+function renderAnalytics(agents){
+  if(!agents || !agents.length){ $("analytics-section").innerHTML = ""; return; }
+  const total = agents.length;
+  const qualified = agents.filter(a=>a.qualified==="Yes").length;
+  const engaged = agents.filter(a=>a.engaged==="Yes").length;
+  const likely = agents.filter(a=>a.likely==="Yes").length;
+  const unlikely = agents.filter(a=>a.decision==="Unlikely / no").length;
+
+  // Funnel waterfall
+  const funnelHtml = [["Total screened",total,"#5C6470"],["Qualified",qualified,"#6E8FD9"],["Engaged",engaged,"#E0A05E"],["Likely",likely,"#5BBFA8"]].map(([lbl,n,c]) => {
+    const w = Math.round(100*n/total);
+    return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>${lbl}</span><span style="font-weight:500;">${n.toLocaleString()} (${w}%)</span></div>
+      <div style="height:10px;background:var(--paper-2);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${w}%;background:${c};border-radius:4px;"></div></div></div>`;
+  }).join("");
+
+  // Priority matrix: Likely rate (y) vs pool share (x)
+  const byPersona = S.finalPersonas.map(p => {
+    const sub = agents.filter(a=>a.persona===p.persona);
+    const lr = sub.filter(a=>a.likely==="Yes").length / Math.max(sub.length,1);
+    return { persona:p.persona, group:p.group, likelyRate:lr, n:sub.length, color:GROUP_COLORS[p.group]||"#C9A227" };
+  });
+  const matrixRows = byPersona.sort((a,b)=>b.likelyRate-a.likelyRate).map(p =>
+    `<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px;"></span>${p.persona}</td>
+    <td>${p.group}</td><td style="font-weight:500;color:${p.likelyRate>=0.5?"var(--good)":"var(--warn)"};">${Math.round(p.likelyRate*100)}%</td>
+    <td>${p.n}</td></tr>`).join("");
+
+  // Top blockers among all non-converters — financial dims excluded
+  const blockerCounts = {};
+  const nonConverterAgents = agents.filter(a=>a.decision==="Unlikely / no" || a.decision==="Maybe / negotiable");
+  nonConverterAgents.forEach(a=>{ if(a.gap && a.gap!=="No dominant experience gap" && !FINANCIAL_DIMS.has(a.gap)) blockerCounts[a.gap]=(blockerCounts[a.gap]||0)+1; });
+  const topBlockers = Object.entries(blockerCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const nonConverterTotal = nonConverterAgents.length || 1;
+  const blockerBars = topBlockers.map(([gap,n]) => {
+    const pct = Math.round(100*n/nonConverterTotal);
+    return `<div style="margin-bottom:10px;" title="${gap}: ${pct}% of non-converters (${n} flags)">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span style="max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${gap}</span><span style="font-weight:600;">${pct}% <span style="color:var(--slate-2);font-weight:400;">(${n})</span></span></div>
+      <div style="height:7px;background:var(--paper-2);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--bad);border-radius:4px;transition:width .3s;"></div></div>
+    </div>`;
+  }).join("");
+
+  $("analytics-section").innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;">
+      <div class="card" style="margin:0;padding:16px 18px;">
+        <h3 style="font-family:'Lora',serif;font-size:14px;margin:0 0 14px;">Conversion funnel</h3>
+        ${funnelHtml}
+      </div>
+      <div class="card" style="margin:0;padding:16px 18px;">
+        <h3 style="font-family:'Lora',serif;font-size:14px;margin:0 0 14px;">Priority matrix</h3>
+        <div style="max-height:200px;overflow:auto;">
+          <table style="font-size:11.5px;width:100%;border-collapse:collapse;">
+            <thead><tr><th style="text-align:left;padding:4px 6px;font-size:10px;color:var(--slate);text-transform:uppercase;">Persona</th><th style="text-align:left;padding:4px 6px;font-size:10px;color:var(--slate);text-transform:uppercase;">Group</th><th style="padding:4px 6px;font-size:10px;color:var(--slate);text-transform:uppercase;">Likely</th><th style="padding:4px 6px;font-size:10px;color:var(--slate);text-transform:uppercase;">n</th></tr></thead>
+            <tbody>${matrixRows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin:0;padding:16px 18px;">
+        <h3 style="font-family:'Lora',serif;font-size:14px;margin:0 0 14px;">Top blockers (non-converters)</h3>
+        ${topBlockers.length ? blockerBars : '<div class="empty-state">No blockers flagged.</div>'}
+      </div>
+    </div>`;
+}
 function renderNotMadeCut(){
   const survivorNames = new Set(S.stage1Survivors.map(c=>c.name));
   const stage1Losers = S.stage1Ranked.filter(r => !survivorNames.has(r.persona)).map(r => Object.assign({}, r, { eliminatedAt:"Stage 1" }));
@@ -1595,7 +2112,7 @@ function gapCardsHtml(list){
       <div class="role">${p.persona}${p.householdNote? " &middot; "+p.householdNote : ""} &middot; ${p.group}</div>
       ${bracket ? `<div class="stat-line"><span>${bracket}</span></div>` : ""}
       <div class="stat-line"><span>Non-converters in Stage 2 sample</span><b>${p.unlikelyCount||0} of ${p.n}</b></div>
-      <div class="blocker">${p.topGapUnlikely||p.topGap}</div>
+      <div class="blocker"><span style="color:var(--slate);font-weight:400;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Primary experience gap</span><br>${p.topGapUnlikely||p.topGap}</div>
     </div>`;
   }).join("") + `</div>`;
 }
@@ -1612,17 +2129,19 @@ function personaCardsHtml(list){
       <div class="stat-line"><span>Avg experience score</span><b>${p.avgScore.toFixed(1)}/10</b></div>
       <div class="stat-line"><span>Stage 2 sample</span><b>${p.n}</b></div>
       ${desires ? `<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);margin-top:10px;">What they're hoping to experience</div><ul class="desire-list">${desires}</ul>` : ""}
-      <div class="blocker">Among non-converters (${p.unlikelyCount||0} of ${p.n}): ${p.topGapUnlikely||p.topGap}</div>
+      <div class="stat-line"><span>Non-converters in Stage 2 sample</span><b>${p.unlikelyCount||0} of ${p.n}</b></div>
+      <div class="blocker"><span style="color:var(--slate);font-weight:400;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">What's missing (non-converters flagged)</span><br>${p.topGapUnlikely||p.topGap}</div>
     </div>`;
   }).join("") + `</div>`;
 }
 const DATA_PER_PAGE = 25;
 function renderDataTable(agents){
   const cols=["id","persona","group","age","ratio","catchment","score","decision","gap"];
+  const colLabels={"id":"ID","persona":"Persona","group":"Group","age":"Age","ratio":"Financial ratio","catchment":"In catchment","score":"Exp. score","decision":"Decision","gap":"Reasoning for decision"};
   if(agents.length === 0){ $("data-table").innerHTML = ""; $("data-table-pager").innerHTML = ""; return; }
   S.dataPage = renderPager("data-table-pager", S.dataPage, agents.length, DATA_PER_PAGE, (p) => { S.dataPage=p; renderDataTable(agents); });
   const pageItems = agents.slice((S.dataPage-1)*DATA_PER_PAGE, S.dataPage*DATA_PER_PAGE);
-  $("data-table").innerHTML = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead>
+  $("data-table").innerHTML = `<thead><tr>${cols.map(c=>`<th>${colLabels[c]||c}</th>`).join("")}</tr></thead>
     <tbody>${pageItems.map(a => "<tr>" + cols.map(c=>`<td>${a[c]===null?"—":a[c]}</td>`).join("") + "</tr>").join("")}</tbody>`;
 }
 
@@ -1631,12 +2150,197 @@ function downloadBlob(content, filename, type){ const blob=new Blob([content],{t
 $("export-csv-btn").addEventListener("click", () => {
   const agents = S.stage2Agents.filter(a => S.finalPersonas.some(p=>p.persona===a.persona));
   if(!agents.length) return;
-  const cols = Object.keys(agents[0]);
-  const lines=[cols.join(",")].concat(agents.map(a=>cols.map(c=>`"${String(a[c]).replace(/"/g,'""')}"`).join(",")));
+  const personaDefs = {}; S.finalPersonas.forEach(p => { personaDefs[p.persona] = p; });
+  const enriched = agents.map(a => {
+    const def = personaDefs[a.persona] || {};
+    const desires = (def.dimensions||[]).map(d=>d.desireText||"").filter(Boolean).join(" | ");
+    const bracket = financialBracketLabel(def) || "";
+    const { gap, ...rest } = a;
+    return Object.assign({}, rest, { reasoning_for_decision: gap, desires, financialBracket: bracket, productContext: S.productContext[a.group]||"" });
+  });
+  const cols = Object.keys(enriched[0]);
+  const lines=[cols.join(",")].concat(enriched.map(a=>cols.map(c=>`"${String(a[c]===null?"":a[c]).replace(/"/g,'""')}"`).join(",")));
   downloadBlob(lines.join("\n"), "final_persona_agents.csv", "text/csv");
 });
 $("export-json-btn").addEventListener("click", () => {
-  downloadBlob(JSON.stringify({ candidates:S.candidates, stage1Ranked:S.stage1Ranked, stage2Ranked:S.stage2Ranked, finalPersonas:S.finalPersonas }, null, 2), "catchment_simulation_full.json", "application/json");
+  const agents = S.stage2Agents.filter(a => S.finalPersonas.some(p=>p.persona===a.persona));
+  const personaDefs = {}; S.finalPersonas.forEach(p => { personaDefs[p.persona] = p; });
+  const enrichedAgents = agents.map(a => {
+    const def = personaDefs[a.persona] || {};
+    return Object.assign({}, a, {
+      desires: (def.dimensions||[]).map(d=>d.desireText||"").filter(Boolean),
+      financialBracket: financialBracketLabel(def) || null,
+      productContext: S.productContext[a.group] || null,
+    });
+  });
+  downloadBlob(JSON.stringify({ candidates:S.candidates, stage1Ranked:S.stage1Ranked, stage2Ranked:S.stage2Ranked, finalPersonas:S.finalPersonas, agents:enrichedAgents }, null, 2), "catchment_simulation_full.json", "application/json");
+});
+$("export-report-btn").addEventListener("click", () => {
+  const proj = $("in-name").value || "Unnamed Project";
+  const addr = S.geocode ? S.geocode.formatted : ($("in-address").value || "—");
+  const radius = $("in-radius").value || "—";
+  const now = new Date().toLocaleDateString("en-IN",{year:"numeric",month:"long",day:"numeric"});
+  const FK = FINANCIAL_DIMS;
+
+  // Embed live charts as base64 images
+  function chartImg(id){ try{ const c=document.getElementById(id); return c?`<img src="${c.toDataURL()}" style="width:100%;max-height:240px;object-fit:contain;border-radius:6px;margin:10px 0;">`:"";}catch(e){return"";}}
+
+  // Inputs section
+  const unitMixRows = (S.productAttrs?.unitMix||[]).map(u=>`<tr><td>${u.type}</td><td>${u.sizeLow||"—"}–${u.sizeHigh||"—"} sqft</td><td>Rs ${u.avgPriceCr||"—"} Cr</td></tr>`).join("");
+  const inputsHtml = `
+    <h2 class="sh">Project inputs</h2>
+    <table><tbody>
+      <tr><th>Project name</th><td>${proj}</td></tr>
+      <tr><th>Location</th><td>${addr}</td></tr>
+      <tr><th>Catchment radius</th><td>${radius} km</td></tr>
+      <tr><th>Active development types</th><td>${S.activeGroups.join(", ")}</td></tr>
+      ${S.productAttrs?.resTier?`<tr><th>Residential tier</th><td>${S.productAttrs.resTier}</td></tr>`:""}
+      ${S.productAttrs?.hotelBrand?`<tr><th>Hotel operator</th><td>${S.productAttrs.hotelBrand}${S.productAttrs.hotelStar?" · "+S.productAttrs.hotelStar:""}</td></tr>`:""}
+      ${S.productAttrs?.officeTier?`<tr><th>Office positioning</th><td>${S.productAttrs.officeTier}${S.productAttrs.officeCert?" · "+S.productAttrs.officeCert:""}</td></tr>`:""}
+      ${S.productAttrs?.retailTier?`<tr><th>Retail positioning</th><td>${S.productAttrs.retailTier}</td></tr>`:""}
+    </tbody></table>
+    ${unitMixRows?`<h3 class="sh3">Residential unit mix</h3><table><thead><tr><th>Type</th><th>Size range</th><th>Avg price</th></tr></thead><tbody>${unitMixRows}</tbody></table>`:""}
+    <p class="note">Catchment demographic data: ${S.regionData?.source || "AI-estimated — no official public source available for this region"}.</p>`;
+
+  // Process trail
+  const processHtml = `
+    <h2 class="sh">How the simulation ran — step by step</h2>
+    <div class="step-block">
+      <div class="step-num">Step 0</div>
+      <div class="step-body">
+        <div class="step-title">Catchment-only persona discovery</div>
+        <p>${S.candidates.length} candidate personas were generated from catchment demographics alone, with no mention of this project's pricing, product mix, or brand positioning. This deliberate decoupling prevents the population from being pre-filtered to match what the project costs — the simulation discovers who exists in the catchment first, then tests them against the product.</p>
+        <p>Active groups: ${S.activeGroups.join(", ")}. Personas were proportionally allocated by estimated group pool size, with a minimum floor per group to preserve diversity.</p>
+      </div>
+    </div>
+    <div class="step-block">
+      <div class="step-num">Step 1</div>
+      <div class="step-body">
+        <div class="step-title">Stage 1 — coarse screen (${S.stage1Agents.length.toLocaleString()} agents)</div>
+        <p>This is where the project's actual economics first enter the simulation. Each persona's financial capacity (income-based EMI, available capital, lease budget, or travel budget) was tested against this project's specific pricing ranges using real arithmetic — not heuristics. Experience dimensions were scored independently, weighted per persona, and combined into a final score.</p>
+        <p>Sampling was adaptive: personas with small pool sizes were oversampled relative to their population to ensure statistical fairness. All ${S.stage1Ranked.length} scored personas were ranked by Likely conversion rate <em>within their group</em> (stratified, not globally), so no development type was crowded out of advancement.</p>
+        <p>Top ${S.stage1Survivors.length} personas advanced to Stage 2 — the top performers per active group.</p>
+      </div>
+    </div>
+    ${Object.keys(S.productContext||{}).length?`<div class="step-block"><div class="step-num">Step 1b</div><div class="step-body"><div class="step-title">Product feature adjustment (developer-stated)</div><p>Before Stage 2 ran, stated project features were reviewed by AI against each surviving persona's evaluation dimensions. Where a direct match was found (e.g. on-site clinic resolving healthcare-access concern), the relevant dimension's confidence mean was adjusted upward. These adjustments are developer-stated and unverified — they are noted here for transparency.</p></div></div>`:""}
+    <div class="step-block">
+      <div class="step-num">Step 2</div>
+      <div class="step-body">
+        <div class="step-title">Stage 2 — confirmation (${S.stage2Agents.length.toLocaleString()} agents · ${pv("in-stage2-n",200)} per persona)</div>
+        <p>Each of the ${S.stage1Survivors.length} advancing personas was re-run at a much larger fixed sample size. This confirms that Stage 1 rankings were not statistical noise — a persona that ranked well at n=20–50 should hold its position at n=200. Personas that dropped significantly from Stage 1 to Stage 2 are flagged in the comparison table below.</p>
+        <p>The final cut retained the top ${S.finalPersonas.length} personas per group. Experience gaps in all outputs reflect only what non-converting agents specifically flagged — financial rejection reasons are intentionally excluded from the experience-language output, because affordability is a market-sizing input, not a product-design finding.</p>
+      </div>
+    </div>`;
+
+  // Stage comparison table
+  const stageComp = S.finalPersonas.map(p => {
+    const s1=S.stage1Ranked.find(r=>r.persona===p.persona);
+    const delta = s1 ? (p.likelyRate - s1.likelyRate)*100 : null;
+    const dStr = delta===null?"—":(delta>=0?`▲ ${delta.toFixed(0)}pp`:`▼ ${Math.abs(delta).toFixed(0)}pp`);
+    const dColor = delta===null?"#888":delta>=0?"#1D9E75":"#C9714A";
+    return `<tr><td>${p.persona}</td><td>${p.group}</td>
+      <td style="text-align:center;">${s1?Math.round(s1.likelyRate*100)+"%":"—"}</td>
+      <td style="text-align:center;font-weight:600;color:${p.likelyRate>=0.5?"#1D9E75":"#C9714A"};">${Math.round(p.likelyRate*100)}%</td>
+      <td style="text-align:center;color:${dColor};">${dStr}</td></tr>`;
+  }).join("");
+
+  // Persona blocks
+  const personaBlocks = S.finalPersonas.map((p,i) => {
+    const desires=(p.dimensions||[]).filter(d=>!FK.has(d.name)).map(d=>`<li>${d.desireText}</li>`).join("");
+    const likelyA=(S.stage2Agents||[]).filter(a=>a.persona===p.persona&&a.likely==="Yes").length;
+    const totalA=(S.stage2Agents||[]).filter(a=>a.persona===p.persona).length;
+    const gc={}; (S.stage2Agents||[]).filter(a=>a.persona===p.persona&&(a.decision==="Unlikely / no"||a.decision==="Maybe / negotiable")).forEach(a=>{ if(a.gap&&a.gap!=="No dominant experience gap"&&!FK.has(a.gap)) gc[a.gap]=(gc[a.gap]||0)+1; });
+    const tg=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0]?.[0]||"No dominant experience gap";
+    const ctx = S.productContext?.[p.group];
+    return `<div style="page-break-inside:avoid;border:1px solid #e0d8cc;border-radius:8px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-family:'Georgia',serif;font-size:17px;font-weight:600;color:#1B2430;">${i+1}. ${p.humanName||p.persona}</div>
+      <div style="font-size:11.5px;color:#888;margin:3px 0 12px;">${p.persona}${p.householdNote?" · "+p.householdNote:""} · ${p.group}</div>
+      <table style="width:auto;font-size:12px;border-collapse:collapse;margin-bottom:12px;">
+        <tr><td style="padding:3px 16px 3px 0;color:#666;">Stage 2 conversion (Likely)</td><td style="font-weight:600;color:${p.likelyRate>=0.5?"#1D9E75":"#C9714A"};">${Math.round(p.likelyRate*100)}% &nbsp;<span style="font-weight:400;color:#999;">(${likelyA} of ${totalA} agents)</span></td></tr>
+        <tr><td style="padding:3px 16px 3px 0;color:#666;">Avg experience score</td><td style="font-weight:600;">${p.avgScore.toFixed(1)} / 10</td></tr>
+        ${financialBracketLabel(p)?`<tr><td style="padding:3px 16px 3px 0;color:#666;">Financial basis</td><td>${financialBracketLabel(p)}</td></tr>`:""}
+      </table>
+      ${ctx?`<div style="background:#F8F5EC;border-left:3px solid #C9A227;padding:8px 12px;font-size:12px;line-height:1.6;margin-bottom:12px;border-radius:0 6px 6px 0;">${ctx}</div>`:""}
+      ${desires?`<div style="font-size:10.5px;font-weight:600;color:#5C6470;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">What they're hoping to experience</div><ul style="margin:0 0 12px;padding-left:18px;font-size:12.5px;line-height:1.7;">${desires}</ul>`:""}
+      <div style="font-size:10.5px;font-weight:600;color:#5C6470;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Primary experience gap (among non-converters)</div>
+      <div style="font-size:12.5px;color:#C9714A;font-weight:500;">${tg}</div>
+    </div>`;
+  }).join("");
+
+  const scoreImg = chartImg("scoreChart");
+  const gapImg = chartImg("gapChart");
+
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+  <title>${proj} — Persona Simulation Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+    *{box-sizing:border-box;} body{font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;color:#222;max-width:860px;margin:40px auto;padding:0 28px 60px;line-height:1.55;}
+    .cover{background:#10182B;color:#F4F0E6;padding:40px 36px 36px;border-radius:10px;margin-bottom:32px;}
+    .cover h1{font-family:'Lora',serif;font-size:30px;font-weight:600;color:#F4F0E6;margin:0 0 8px;}
+    .cover .sub{font-size:13px;color:rgba(244,240,230,.6);}
+    .cover .meta{font-size:11.5px;color:rgba(244,240,230,.4);margin-top:24px;}
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0;}
+    .kpi{background:#F1ECE0;border-radius:8px;padding:14px;text-align:center;}
+    .kpi .val{font-family:'Lora',serif;font-size:24px;font-weight:600;color:#1B2430;}
+    .kpi .lbl{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+    h2{font-family:'Lora',serif;font-size:19px;color:#1B2430;margin:36px 0 6px;padding-bottom:8px;border-bottom:2px solid #E6E0D2;}
+    .sh{font-family:'Lora',serif;font-size:17px;color:#1B2430;margin:32px 0 10px;padding-bottom:6px;border-bottom:1px solid #E6E0D2;}
+    .sh3{font-family:'Lora',serif;font-size:14px;color:#1B2430;margin:18px 0 8px;}
+    table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12px;}
+    th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#666;padding:7px 8px;border-bottom:2px solid #E6E0D2;text-align:left;font-weight:500;}
+    td{padding:7px 8px;border-bottom:1px solid #F1ECE0;vertical-align:top;}
+    tr:nth-child(even) td{background:#FAFAF7;}
+    .step-block{display:flex;gap:16px;margin-bottom:18px;padding:14px;background:#FAFAF7;border-radius:8px;border:1px solid #E6E0D2;}
+    .step-num{flex:0 0 52px;font-family:'Lora',serif;font-size:13px;font-weight:600;color:#C9A227;padding-top:2px;}
+    .step-body{flex:1;} .step-title{font-weight:600;font-size:13px;color:#1B2430;margin-bottom:6px;}
+    .step-body p{margin:0 0 8px;color:#444;font-size:12px;line-height:1.65;}
+    .note{font-size:11px;color:#999;font-style:italic;margin-top:6px;}
+    .chart-section{background:#F8F5EC;border-radius:8px;padding:16px;margin:16px 0;}
+    .chart-section .chart-title{font-weight:600;font-size:12.5px;color:#1B2430;margin-bottom:4px;}
+    .chart-section .chart-sub{font-size:11px;color:#888;margin-bottom:8px;}
+    @media print{body{margin:0;max-width:100%;}.cover{border-radius:0;}.step-block{page-break-inside:avoid;}}
+  </style></head><body>
+
+  <div class="cover">
+    <h1>${proj}</h1>
+    <div class="sub">Catchment Persona Simulation Report</div>
+    <div class="meta">${addr} &middot; ${radius}km catchment radius &middot; Generated ${now} &middot; ${S.activeGroups.join(", ")}</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="val">${S.candidates.length}</div><div class="lbl">Candidates discovered</div></div>
+    <div class="kpi"><div class="val">${S.stage1Survivors.length}</div><div class="lbl">Advanced to Stage 2</div></div>
+    <div class="kpi"><div class="val">${S.finalPersonas.length}</div><div class="lbl">Final personas</div></div>
+    <div class="kpi"><div class="val">${S.stage2Agents.length.toLocaleString()}</div><div class="lbl">Total Stage 2 agents</div></div>
+  </div>
+
+  ${inputsHtml}
+  ${processHtml}
+
+  <h2>Stage 1 → Stage 2 conversion rate comparison</h2>
+  <p style="font-size:12px;color:#666;margin-bottom:10px;">A significant drop from Stage 1 to Stage 2 (▼) indicates the Stage 1 result may have been noise at small sample sizes. Stable or improving results are more reliable.</p>
+  <table><thead><tr><th>Persona</th><th>Group</th><th>Stage 1 Likely</th><th>Stage 2 Likely</th><th>Change</th></tr></thead><tbody>${stageComp}</tbody></table>
+
+  ${scoreImg?`<div class="chart-section"><div class="chart-title">Average experience score by persona</div><div class="chart-sub">1–10 scale · higher = stronger overall experience fit · scores are weighted composites of per-dimension confidence ratings</div>${scoreImg}</div>`:""}
+
+  ${gapImg?`<div class="chart-section"><div class="chart-title">Top experience gaps among non-converters</div><div class="chart-sub">% of Unlikely + Maybe agents who flagged this as their primary missing experience · financial reasons excluded intentionally</div>${gapImg}</div>`:""}
+
+  <h2>Final persona profiles</h2>
+  <p style="font-size:12px;color:#666;margin-bottom:16px;">Each persona below represents a real archetype identified from the catchment — not a marketing fiction. The desire list reflects what that persona's simulated agents are genuinely seeking. The primary gap is what stopped the non-converters. Note: conversion likelihood percentages are simulation estimates, not sales forecasts.</p>
+  ${personaBlocks}
+
+  <h2>Methodological notes</h2>
+  <div style="font-size:12px;color:#444;line-height:1.7;">
+    <p><b>What this is:</b> A two-stage agent-based simulation that discovers realistic buyer/tenant archetypes from catchment demographics, then tests them against project economics. Not a market study, not a sales forecast — a structured stress test against real financial arithmetic and experience-level confidence ratings.</p>
+    <p><b>What this is not:</b> A guarantee of demand. Confidence scores are AI-generated qualitative estimates calibrated to catchment context, not from primary research. Financial arithmetic is real (EMI at current loan rates, etc.); the income distribution inputs that drive it are AI-estimated unless the US Census or other official source was available for this location.</p>
+    <p><b>Demographic data source:</b> ${S.regionData?.source||"AI-estimated — no public official source available for this region"}. ${S.regionData?.note||""}</p>
+    <p><b>Experience gaps:</b> Financial rejection reasons (EMI affordability, lease rate, ADR vs budget) are deliberately excluded from gap output. They are captured in the funnel numbers but not surfaced as experience findings — because affordability is a market-sizing constraint, not a product-design direction.</p>
+  </div>
+
+  </body></html>`;
+
+  const win = window.open("","_blank");
+  if(win){ win.document.write(html); win.document.close(); setTimeout(()=>win.print(),600); }
 });
 $("save-btn").addEventListener("click", async () => {
   $("save-status").textContent = "Saving…";
